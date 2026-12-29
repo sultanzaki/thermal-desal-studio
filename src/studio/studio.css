@@ -143,7 +143,7 @@
 
 .st-streams{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;padding:4px 12px 4px}
 .st-streams div{background:#fff;border:1px solid var(--line-2);border-radius:10px;padding:7px 11px;display:grid}.st-streams span{font-size:11.5px;color:var(--muted)}.st-streams b{font-size:13px;font-variant-numeric:tabular-nums}
-.st-chart{overflow-x:auto}.st-chart svg{min-width:520px}
+.st-chart svg{min-width:0}
 @media (max-width:980px){.st-head{flex-wrap:wrap}.st-head>b{order:5;flex-basis:100%;max-width:none;font-size:15px}.st-sep{display:none}}
 
 /* ---- workspace micro-interactions ---- */
@@ -181,3 +181,12 @@
 @keyframes st-undo-in{from{opacity:0;transform:translateY(6px)}}@keyframes st-countdown{to{transform:scaleX(0)}}
 .st-card-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.st-card-head h2{margin:0}.st-card-act{height:30px;font-size:12.5px}
 @media (prefers-reduced-motion:reduce){.st-undo,.st-undo::after{animation:none}}
+/* ---- chart polish: tooltip stays inside the plot, sweep layout, 4-process palette ---- */
+.st-chart{overflow:visible}.st-plot{position:relative}
+.st-tip{transform:none;margin:0}.st-tip.r{transform:translateX(14px)}.st-tip.l{transform:translateX(calc(-100% - 14px))}
+.st-chart .mark line{stroke:var(--blue);stroke-width:1;stroke-dasharray:2 3;opacity:.7}.st-chart .mark text{font-size:10.5px;font-weight:600;fill:var(--blue)}
+.st-sweep{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:18px 24px}.st-sweep h3{margin:0 0 4px;font-size:13px;color:var(--navy)}
+.l-p0{--c:#087de0}.l-p1{--c:#0b2f5b}.l-p2{--c:#1a9a68}.l-p3{--c:#e8871e}
+.st-chart path.l-p0,.st-chart path.l-p1,.st-chart path.l-p2,.st-chart path.l-p3{stroke:var(--c)}
+.st-chart circle.l-p0,.st-chart circle.l-p1,.st-chart circle.l-p2,.st-chart circle.l-p3{fill:var(--c)}
+.sw.l-p0,.sw.l-p1,.sw.l-p2,.sw.l-p3{background:var(--c)}

@@ -3,6 +3,7 @@ import { useMemo } from 'react';
 import { DEFAULT_COMPARE, compareProcesses, validateCompare, type CompareInput, type CompareRow } from './compare.ts';
 import { exportComparePdf } from './compare-report.ts';
 import { PROCESSES, type ProcessKind, type StudioConfig } from './model.ts';
+import { CapacitySweep } from './SweepViews.tsx';
 import { Num, fmt, ResetButton } from './ui.tsx';
 
 const f = fmt;
@@ -56,6 +57,7 @@ export default function CompareView({ cfg, name, onChange, canEdit = true, onOpe
             </section>
             <section className="st-card"><h2>Energy cost</h2><Bars rows={out.rows} pick={r => r.energyCost} unit="USD/m³" d={2} onOpen={onOpen} /></section>
             <section className="st-card"><h2>Heat transfer area</h2><Bars rows={out.rows} pick={r => r.specificArea} unit="m²/(m³/day)" d={2} onOpen={onOpen} /></section>
+            <CapacitySweep cfg={cfg} c={c} />
           </>
         )}
       </div>

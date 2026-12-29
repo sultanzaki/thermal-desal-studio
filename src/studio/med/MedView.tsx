@@ -1,6 +1,7 @@
 'use client';
 import { useMemo, type ReactNode } from 'react';
 import { exportMedPdf } from './report.ts';
+import { MedSweep } from '../SweepViews.tsx';
 import { Banner, BalanceChips, Kpi, LineChart, Num, fmt, ResetButton, DiagramExport } from '../ui.tsx';
 import { DEFAULT_MED, MedError, solveMed, type FeedMode, type MedInput, type MedResult } from './model.ts';
 
@@ -48,7 +49,7 @@ function Diagram({ r }: { r: MedResult }) {
   );
 }
 
-export interface ResultSlots { actions: ReactNode; kpis: ReactNode; warnings: string[]; extra: ReactNode }
+export interface ResultSlots { actions: ReactNode; kpis: ReactNode; warnings: string[]; extra: ReactNode; after?: ReactNode }
 
 /** `slots` lets MED-TVC replace the headline cards and add its ejector section while reusing the rest. */
 export function MedResults({ r, name, slots }: { r: MedResult; name: string; slots?: ResultSlots }) {
@@ -84,6 +85,7 @@ export function MedResults({ r, name, slots }: { r: MedResult; name: string; slo
           </tbody></table></div>
       </section>
       {!slots && <section className="st-card"><h2>Plant balance</h2><BalanceChips {...bal} basis="steam and cooling water in; condensate, distillate, blowdown and rejected water out" /></section>}
+      {slots ? slots.after : <MedSweep c={r.input} />}
     </>
   );
 }

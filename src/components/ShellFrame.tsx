@@ -70,7 +70,6 @@ export default function ShellFrame({ user, children }: { user: { name: string; e
           <button className="out" type="button" onClick={async () => { try { await api('POST', '/api/auth/logout'); } finally { window.location.assign('/login'); } }} aria-label="Sign out" title="Sign out">Sign out</button>
         </div>
         <div className="sb-foot">
-          <div className="sb-meta"><span className="sb-by">A software by <img src="/assets/zekindo-chemicals-white.png" alt="ZEKINDO Chemicals" width="420" height="140" /></span></div>
           <button className="sb-toggle" type="button" aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} aria-pressed={collapsed} title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} onClick={toggle}>{Chevron}</button>
         </div>
       </aside>

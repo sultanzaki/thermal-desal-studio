@@ -1,5 +1,6 @@
 'use client';
 import { useMemo } from 'react';
+import { MsfSweep } from '../SweepViews.tsx';
 import { Banner, BalanceChips, Kpi, LineChart, Num, fmt as f, ResetButton, DiagramExport } from '../ui.tsx';
 import { exportMsfPdf } from './report.ts';
 import { DEFAULT_MSF, MsfError, solveMsf, type MsfInput, type MsfResult } from './model.ts';
@@ -80,6 +81,7 @@ export function MsfResults({ r, name }: { r: MsfResult; name: string }) {
           </tbody></table></div>
       </section>
       <section className="st-card"><h2>Plant balance</h2><BalanceChips {...bal} basis="steam and cooling seawater in; condensate, distillate, blowdown and rejected seawater out" /></section>
+      <MsfSweep c={r.input} />
     </>
   );
 }

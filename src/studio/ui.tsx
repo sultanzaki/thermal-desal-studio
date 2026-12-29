@@ -24,40 +24,69 @@ export function Kpi({ label, value, unit, sub }: { label: string; value: string;
 export interface Series { name: string; cls: string; values: number[]; unit?: string; digits?: number }
 
 /** Line chart over a category axis (stage or effect number), with a hover read-out for every series. */
-export function LineChart({ labels, series, xLabel, unit = '°C', every = 1 }: { labels: (string | number)[]; series: Series[]; xLabel: string; unit?: string; every?: number }) {
-  const W = 760, H = 270, L = 48, R = 16, T = 14, B = 38, n = labels.length;
+function niceScale(min: number, max: number, count = 5) {
+  if (!(max > min)) { max = min + 1; }
+  const raw = (max - min) / count, mag = 10 ** Math.floor(Math.log10(raw)), f = raw / mag;
+  const step = (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * mag;
+  const lo = Math.floor(min / step) * step, hi = Math.ceil(max / step) * step, ticks: number[] = [];
+  for (let t = lo; t <= hi + step / 2; t += step) ticks.push(Number(t.toPrecision(10)));
+  return { lo, hi, ticks, step };
+}
+
+/** Line chart over a category axis (stage, effect, capacity...), with a hover read-out for every series.
+ *  `mark` rings the current design point; `zero` starts the axis at zero (for quantities, not temperatures). */
+export function LineChart({ labels, series, xLabel, unit = '°C', every = 1, mark, zero = false, digits = 1, xs, compact = false }: { labels: (string | number)[]; series: Series[]; xLabel: string; unit?: string; every?: number; mark?: number; zero?: boolean; digits?: number; xs?: number[]; compact?: boolean }) {
+  const W = compact ? 540 : 760, H = compact ? 280 : 270, L = 54, R = 16, T = 14, B = 38, n = labels.length;
   const [hover, setHover] = useState<number | null>(null);
   const all = series.flatMap(s => s.values);
-  const lo = Math.floor(Math.min(...all) / 5) * 5 - 5, hi = Math.ceil(Math.max(...all) / 5) * 5;
-  const x = (i: number) => L + ((i + 0.5) / n) * (W - L - R);
+  const { lo, hi, ticks, step } = niceScale(zero ? 0 : Math.min(...all), Math.max(...all));
+  const dec = step >= 1 ? 0 : Math.min(3, Math.ceil(-Math.log10(step)));
+  // With `xs` the points sit at their true numeric position (capacity is not evenly spaced), otherwise evenly.
+  const x0 = xs ? Math.min(...xs) : 0, x1 = xs ? Math.max(...xs) : 1, pad = 14;
+  const x = (i: number) => xs ? L + pad + ((xs[i] - x0) / (x1 - x0 || 1)) * (W - L - R - 2 * pad) : L + ((i + 0.5) / n) * (W - L - R);
   const y = (t: number) => T + (1 - (t - lo) / (hi - lo)) * (H - T - B);
-  const step = Math.max(5, Math.ceil((hi - lo) / 6 / 5) * 5);
-  const ticks: number[] = []; for (let t = lo; t <= hi; t += step) ticks.push(t);
   const move = (e: React.MouseEvent<SVGSVGElement>) => {
     const r = e.currentTarget.getBoundingClientRect(), px = ((e.clientX - r.left) / r.width) * W;
+    if (xs) { let best = 0; for (let i = 1; i < n; i++) if (Math.abs(x(i) - px) < Math.abs(x(best) - px)) best = i; setHover(best); return; }
     setHover(Math.max(0, Math.min(n - 1, Math.round(((px - L) / (W - L - R)) * n - 0.5))));
   };
   const line = (v: number[]) => v.map((t, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(t).toFixed(1)}`).join(' ');
+  const right = hover !== null && hover < n / 2;
   return (
     <figure className="st-chart">
-      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${series.map(s => s.name).join(', ')} by ${xLabel.toLowerCase()}`} onMouseMove={move} onMouseLeave={() => setHover(null)}>
-        {ticks.map(t => <g key={t}><line x1={L} x2={W - R} y1={y(t)} y2={y(t)} className="grid" /><text x={L - 8} y={y(t) + 4} textAnchor="end">{t}</text></g>)}
-        {labels.map((l, i) => (i % every === 0 || i === n - 1) && <text key={i} x={x(i)} y={H - 18} textAnchor="middle">{l}</text>)}
-        <text x={(L + W - R) / 2} y={H - 2} textAnchor="middle" className="axis">{xLabel}</text>
-        <text x={12} y={(T + H - B) / 2} transform={`rotate(-90 12 ${(T + H - B) / 2})`} textAnchor="middle" className="axis">{unit}</text>
-        {series.map(s => <path key={s.name} className={s.cls} pathLength={1} d={line(s.values)} />)}
-        {n <= 14 && series.map(s => s.values.map((v, i) => <circle key={s.name + i} cx={x(i)} cy={y(v)} r={hover === i ? 5 : 3.2} className={s.cls} />))}
-        {hover !== null && <line x1={x(hover)} x2={x(hover)} y1={T} y2={H - B} className="cross" />}
-        <rect x={L} y={T} width={W - L - R} height={H - T - B} className="hit" />
-      </svg>
-      {hover !== null && (
-        <div className="st-tip" style={{ left: `${(x(hover) / W) * 100}%`, top: `${(T / H) * 100}%` }} role="status">
-          <b>{xLabel} {labels[hover]}</b>
-          {series.map(s => <div key={s.name}><i className={`sw ${s.cls}`} style={{ width: 8, height: 8, borderRadius: '50%' }} />{s.name}<span>{fmt(s.values[hover], s.digits ?? 1)} {s.unit ?? unit}</span></div>)}
-        </div>
-      )}
+      <div className="st-plot">
+        <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${series.map(s => s.name).join(', ')} by ${xLabel.toLowerCase()}`} onMouseMove={move} onMouseLeave={() => setHover(null)}>
+          {ticks.map(t => <g key={t}><line x1={L} x2={W - R} y1={y(t)} y2={y(t)} className="grid" /><text x={L - 8} y={y(t) + 4} textAnchor="end">{t.toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec })}</text></g>)}
+          {(() => { let last = -1e9; return labels.map((l, i) => { const show = xs ? x(i) - last >= 58 : i % every === 0 || i === n - 1; if (show) last = x(i); return show && <text key={i} x={x(i)} y={H - 18} textAnchor="middle">{l}</text>; }); })()}
+          <text x={(L + W - R) / 2} y={H - 2} textAnchor="middle" className="axis">{xLabel}</text>
+          <text x={12} y={(T + H - B) / 2} transform={`rotate(-90 12 ${(T + H - B) / 2})`} textAnchor="middle" className="axis">{unit}</text>
+          {mark !== undefined && mark >= 0 && <g className="mark"><line x1={x(mark)} x2={x(mark)} y1={T} y2={H - B} /><text x={x(mark)} y={T + 10} textAnchor={mark > n * 0.8 ? 'end' : 'start'} dx={mark > n * 0.8 ? -6 : 6}>current design</text></g>}
+          {series.map(s => <path key={s.name} className={s.cls} pathLength={1} d={line(s.values)} />)}
+          {n <= 18 && series.map(s => s.values.map((v, i) => <circle key={s.name + i} cx={x(i)} cy={y(v)} r={hover === i || mark === i ? 5 : 3.2} className={s.cls} />))}
+          {hover !== null && <line x1={x(hover)} x2={x(hover)} y1={T} y2={H - B} className="cross" />}
+          <rect x={L} y={T} width={W - L - R} height={H - T - B} className="hit" />
+        </svg>
+        {hover !== null && (
+          <div className={`st-tip ${right ? 'r' : 'l'}`} style={{ left: `${(x(hover) / W) * 100}%`, top: `${((T + 6) / H) * 100}%` }} role="status">
+            <b>{xLabel} {labels[hover]}</b>
+            {series.map(s => <div key={s.name}><i className={`sw ${s.cls}`} style={{ width: 8, height: 8, borderRadius: '50%' }} />{s.name}<span>{fmt(s.values[hover], s.digits ?? digits)} {s.unit ?? unit}</span></div>)}
+          </div>
+        )}
+      </div>
       <figcaption>{series.map(s => <span key={s.name}><i className={`sw ${s.cls}`} />{s.name} </span>)}</figcaption>
     </figure>
+  );
+}
+
+export interface SweepChart { title: string; unit: string; series: Series[]; digits?: number }
+
+/** "How does the design scale?" card: one chart per quantity over a swept design variable. */
+export function SweepCard({ title, note, xLabel, labels, charts, mark, xs }: { title: string; note: string; xLabel: string; labels: (string | number)[]; charts: SweepChart[]; mark?: number; xs?: number[] }) {
+  if (labels.length < 2) return null;
+  return (
+    <section className="st-card"><h2>{title}</h2><p className="st-note" style={{ marginTop: 0 }}>{note}</p>
+      <div className="st-sweep">{charts.map(c => <div key={c.title}><h3>{c.title}</h3><LineChart labels={labels} series={c.series} xLabel={xLabel} unit={c.unit} zero digits={c.digits ?? 2} mark={mark} xs={xs} compact /></div>)}</div>
+    </section>
   );
 }
 

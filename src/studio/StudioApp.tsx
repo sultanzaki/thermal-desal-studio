@@ -2,7 +2,6 @@
 import { useEffect, useImperativeHandle, useRef, useState, type ReactNode, type Ref } from 'react';
 import { PROCESSES, PROCESS_KINDS, normalizeConfig, validateConfig, type ProcessKind, type ProjectPayload, type StudioConfig } from './model.ts';
 import MedView from './med/MedView.tsx';
-import { PROCESS_ICON } from './ui.tsx';
 import CompareView from './CompareView.tsx';
 import MsfView from './msf/MsfView.tsx';
 import MvcView from './mvc/MvcView.tsx';
@@ -79,12 +78,12 @@ export default function StudioApp({ project, onChange, onSave, headerExtra, menu
           const on = !compare && c.process === k;
           return (
             <button key={k} type="button" role="tab" id={`tab-${k}`} aria-selected={on} tabIndex={on ? 0 : -1} title={`${PROCESSES[k].long} (Alt+${PROCESS_KINDS.indexOf(k) + 1})`} className={on ? 'on' : ''} disabled={readOnly && c.process !== k} onClick={() => goTab(k)}>
-              <span className="glyph">{PROCESS_ICON[k]}</span><span className="txt"><b>{PROCESSES[k].label}</b><span className="sub">{PROCESSES[k].long}</span></span>
+              <span className="txt"><b>{PROCESSES[k].label}</b><span className="sub">{PROCESSES[k].long}</span></span>
             </button>
           );
         })}
         <button type="button" role="tab" id="tab-compare" aria-selected={compare} tabIndex={compare ? 0 : -1} title="Compare all processes (Alt+5)" className={`cmp ${compare ? 'on' : ''}`} onClick={() => goTab('compare')}>
-          <span className="glyph">{PROCESS_ICON.compare}</span><span className="txt"><b>Compare</b><span className="sub">All processes</span></span>
+          <span className="txt"><b>Compare</b><span className="sub">All processes</span></span>
         </button>
       </nav>
       <main className="st-main">
