@@ -1,4 +1,4 @@
-import { ION_KEYS, MINERALS, WATCH_BAND, boundaryAt, brucitVerdict, caSO4Verdict, type BoundaryGrid, type ScaleFeed, type ScaleRow } from './scaling.ts';
+import { FORMULA, mineralLabel, ION_KEYS, MINERALS, WATCH_BAND, boundaryAt, brucitVerdict, caSO4Verdict, type BoundaryGrid, type ScaleFeed, type ScaleRow } from './scaling.ts';
 import { LAYOUT, MUTED, WARN, f, h, td, th } from './report-kit.ts';
 
 export interface ScaleReport { rows: ScaleRow[]; boundary?: BoundaryGrid; feed: ScaleFeed; /** accepted calcium sulfate SI */ limit?: number; /** column heading, "Effect" or "Stage" */ xLabel: string }
@@ -47,10 +47,11 @@ export function scalingBlocks(s?: ScaleReport | null): unknown[] {
   const stack = (t: string, color?: string) => ({ text: t, color, margin: [0, 0, 0, 4] });
   return [
     { ...h('Scale formation (PHREEQC)'), pageBreak: 'before', margin: [0, 0, 0, 6] },
-    stack(`${verdict} Highest SI ${f(v.si, 2)} (${v.phase.toLowerCase()}) at ${v.row.label}, ${f(v.row.tempC, 0)} \u00b0C and ${f(v.row.salinity * 1000, 1)} g/kg; accepted limit SI ${f(limit, 1)}.`, v.status === 'ok' ? undefined : WARN),
+    stack(`${verdict} Highest SI ${f(v.si, 2)} in ${mineralLabel(v.phase)} at ${v.row.label}, ${f(v.row.tempC, 0)} \u00b0C and ${f(v.row.salinity * 1000, 1)} g/kg; accepted limit SI ${f(limit, 1)}.`, v.status === 'ok' ? undefined : WARN),
     ...(degassed ? [stack(`Magnesium hydroxide, degassed case: highest SI ${f(bv.si, 2)} at ${bv.row.label} (${f(bv.row.tempC, 0)} \u00b0C, pH ${f(bv.row.pH, 1)}) \u2013 ${bv.status === 'ok' ? 'undersaturated' : bv.status === 'watch' ? 'close to saturation' : 'supersaturated'}.`, bv.status === 'ok' ? undefined : WARN)] : []),
     ...(s.boundary ? [{ svg: scaleMapSvg(s.boundary, s.rows, s.rows.map(r => r.label), limit), width: 480, margin: [0, 2, 0, 2] }, { text: `Dots are the operating points of this design on the calcium sulfate solubility map (red: above the accepted SI; amber: within 0.3 of it). Margin at the closest point: ${margin(s, v, limit)}.`, color: MUTED, fontSize: 8, margin: [0, 0, 0, 6] }] : []),
-    { ...(s.rows.length > 10 ? { pageBreak: 'before' } : {}), table: { headerRows: 1, widths: ['auto', ...Array(9).fill('*')], body: [[th(s.xLabel, 'left'), th('Brine \u00b0C'), th('g/kg'), th('I mol/kg'), th('pH'), ...MINERALS.map(m => th(`SI ${m === 'Brucite' ? 'Mg(OH)\u2082' : m.toLowerCase()}`))], ...body] }, layout: LAYOUT, fontSize: 8 },
+    { ...(s.rows.length > 10 ? { pageBreak: 'before' } : {}), table: { headerRows: 1, widths: ['auto', ...Array(9).fill('*')], body: [[th(s.xLabel, 'left'), th('Brine \u00b0C'), th('g/kg'), th('I mol/kg'), th('pH'), ...MINERALS.map(m => th(`SI ${m.toLowerCase()}\n${FORMULA[m]}`))], ...body] }, layout: LAYOUT, fontSize: 8 },
+    { text: 'Phases: gypsum CaSO\u2084\u00b72H\u2082O and anhydrite CaSO\u2084 (calcium sulfate scale), calcite and aragonite CaCO\u2083 (carbonate scale), brucite Mg(OH)\u2082 (magnesium hydroxide, alkaline scale).', fontSize: 8, color: '#51657a', margin: [0, 4, 0, 0] },
     { text: `${water} ${carbonate} Concentrated to each salinity with all ions scaling together, set up at 25 \u00b0C and heated; PHREEQC with the Pitzer database (pitzer.dat). SI < 0 undersaturated, SI > 0 supersaturated. Calcium sulfate sets the main verdict; calcite and aragonite are supersaturated in seawater at 25 \u00b0C and are shown for information. Thermodynamic screen only: kinetics, tube-wall temperature, calcium sulfate hemihydrate, silica and other minor scales are not modelled, antiscalant enters only through the accepted SI, and no comparison with plant data has been made.`, color: MUTED, fontSize: 8, margin: [0, 6, 0, 0] },
   ];
 }

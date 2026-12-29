@@ -25,6 +25,10 @@ export const DATABASE = 'pitzer.dat';
 
 export const MINERALS = ['Gypsum', 'Anhydrite', 'Calcite', 'Aragonite', 'Brucite'] as const;
 export type Mineral = typeof MINERALS[number];
+/** Chemical formula of each phase, for labels. */
+export const FORMULA: Record<Mineral, string> = { Gypsum: 'CaSO\u2084\u00b72H\u2082O', Anhydrite: 'CaSO\u2084', Calcite: 'CaCO\u2083', Aragonite: 'CaCO\u2083', Brucite: 'Mg(OH)\u2082' };
+/** Name with formula, e.g. "anhydrite (CaSO₄)". */
+export const mineralLabel = (m: Mineral) => `${m.toLowerCase()} (${FORMULA[m]})`;
 export interface ScaleRow extends ScalePoint { ionicStrength: number; pH: number; si: Record<Mineral, number> }
 
 export const standardIons = (salinity: number): FeedIons => {

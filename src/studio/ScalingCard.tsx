@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useMemo, useState } from 'react';
-import { DEFAULT_SCALE_FEED, ION_KEYS, MINERALS, WATCH_BAND, boundaryAt, brucitVerdict, browserLoader, caSO4Verdict, checkAnalysis, runScaling, solubilityGrid, standardIons, type BoundaryGrid, type Carbonate, type FeedIons, type ScaleFeed, type ScalePoint, type ScaleRow } from './scaling.ts';
+import { FORMULA, mineralLabel, DEFAULT_SCALE_FEED, ION_KEYS, MINERALS, WATCH_BAND, boundaryAt, brucitVerdict, browserLoader, caSO4Verdict, checkAnalysis, runScaling, solubilityGrid, standardIons, type BoundaryGrid, type Carbonate, type FeedIons, type ScaleFeed, type ScalePoint, type ScaleRow } from './scaling.ts';
 import type { ScaleReport } from './scaling-report.ts';
 import { ScaleMap } from './ScaleMap.tsx';
 import { AlertIcon, CheckIcon, Kpi, LineChart, Num, Sel, fmt } from './ui.tsx';
@@ -74,7 +74,7 @@ export function ScalingCard({ points, feedS, xLabel = 'Point', labels, onResult 
           <p className={`st-banner ${v.status === 'ok' ? '' : 'warn'}`} role="status" id="scaling-verdict">
             {v.status === 'ok' ? <CheckIcon /> : <AlertIcon />}
             <span><b>{v.status === 'ok' ? 'Calcium sulfate stays below your limit' : v.status === 'watch' ? 'Calcium sulfate comes close to your limit' : 'Calcium sulfate is above your limit'}</b>{' '}
-              Highest SI {fmt(v.si, 2)} ({v.phase.toLowerCase()}) at {where}, {fmt(v.row.tempC, 0)} °C and {fmt(v.row.salinity * 1000, 1)} g/kg; the limit is SI {fmt(limit, 1)}.
+              Highest SI {fmt(v.si, 2)} in {mineralLabel(v.phase)} at {where}, {fmt(v.row.tempC, 0)} °C and {fmt(v.row.salinity * 1000, 1)} g/kg; the limit is SI {fmt(limit, 1)}.
               {v.status === 'ok' ? '' : v.status === 'watch' ? ' Within 0.3 of it, where hemihydrate (not in the database) can already form.' : ' Scale can form here without antiscalant, or the temperature or concentration must come down.'}</span>
           </p>
           {carbonate === 'degassed' && (
@@ -86,7 +86,7 @@ export function ScalingCard({ points, feedS, xLabel = 'Point', labels, onResult 
           )}
           {grid && (
             <div className="st-kpis st-margins">
-              <Kpi label="Closest approach" value={fmt(v.si, 2)} unit="SI" sub={`${v.phase.toLowerCase()}, ${where}`} />
+              <Kpi label="Closest approach" value={fmt(v.si, 2)} unit="SI" sub={`${mineralLabel(v.phase)}, ${where}`} />
               <Kpi label="Margin to watch line" value={margin(toWatch)} unit="°C" sub={toWatch && toWatch.deg < 0 ? 'already inside the watch band' : `SI ${fmt(limit - WATCH_BAND, 1)}, at ${fmt(v.row.salinity * 1000, 0)} g/kg`} />
               <Kpi label="Margin to your limit" value={margin(toLimit)} unit="°C" sub={`SI ${fmt(limit, 1)}, same salinity`} />
               <Kpi label={carbonate === 'degassed' ? 'Mg(OH)₂, degassed' : 'Mg(OH)₂, closed'} value={fmt(bv.si, 2)} unit="SI" sub={bv.status === 'ok' ? 'undersaturated' : bv.status === 'watch' ? 'close to saturation' : 'supersaturated'} />
@@ -94,15 +94,16 @@ export function ScalingCard({ points, feedS, xLabel = 'Point', labels, onResult 
           )}
           {grid && <ScaleMap grid={grid} rows={rows} names={names} xLabel={xLabel} limit={limit} />}
           {rows.length > 1 && <LineChart labels={names} xLabel={xLabel} unit="SI" digits={2} ref0 series={[
-            { name: 'Anhydrite', cls: 'l-p1', values: rows.map(r => r.si.Anhydrite), unit: 'SI', digits: 2 },
-            { name: 'Gypsum', cls: 'l-p0', values: rows.map(r => r.si.Gypsum), unit: 'SI', digits: 2 },
-            { name: 'Calcite', cls: 'l-p3', values: rows.map(r => r.si.Calcite), unit: 'SI', digits: 2 },
+            { name: `Anhydrite ${FORMULA.Anhydrite}`, cls: 'l-p1', values: rows.map(r => r.si.Anhydrite), unit: 'SI', digits: 2 },
+            { name: `Gypsum ${FORMULA.Gypsum}`, cls: 'l-p0', values: rows.map(r => r.si.Gypsum), unit: 'SI', digits: 2 },
+            { name: `Calcite ${FORMULA.Calcite}`, cls: 'l-p3', values: rows.map(r => r.si.Calcite), unit: 'SI', digits: 2 },
             { name: 'Mg(OH)₂', cls: 'l-p2', values: rows.map(r => r.si.Brucite), unit: 'SI', digits: 2 },
           ]} every={Math.ceil(names.length / 12)} />}
           <div className="st-table"><table>
-            <thead><tr><th>{xLabel}</th><th>Brine °C</th><th>g/kg</th><th>I mol/kg</th><th>pH</th>{MINERALS.map(m => <th key={m}>SI {m === 'Brucite' ? 'Mg(OH)₂' : m.toLowerCase()}</th>)}</tr></thead>
+            <thead><tr><th>{xLabel}</th><th>Brine °C</th><th>g/kg</th><th>I mol/kg</th><th>pH</th>{MINERALS.map(m => <th key={m}>SI {m.toLowerCase()}<br /><small className="st-formula">{FORMULA[m]}</small></th>)}</tr></thead>
             <tbody>{rows.map((r, i) => <tr key={i}><td>{names[i]}</td><td>{fmt(r.tempC, 1)}</td><td>{fmt(r.salinity * 1000, 1)}</td><td>{fmt(r.ionicStrength, 2)}</td><td>{fmt(r.pH, 2)}</td>{MINERALS.map(m => <td key={m}>{fmt(r.si[m], 2)}</td>)}</tr>)}</tbody>
           </table></div>
+          <p className="st-note"><b>Phases.</b> Gypsum CaSO₄·2H₂O and anhydrite CaSO₄ form calcium sulfate scale; calcite and aragonite, both CaCO₃, form carbonate scale; brucite Mg(OH)₂ is the alkaline magnesium scale.</p>
           <p className="st-note"><b>What this does not tell you.</b> Whether scale actually forms and how fast: kinetics and tube-wall temperature (hotter than the brine) are not modelled, and antiscalant only enters through the accepted SI you set. Calcite and aragonite are supersaturated in seawater even at 25 °C and are controlled by CO₂ release, pH and acid or antiscalant dosing, so they do not set a verdict. The calcium sulfate hemihydrate that forms first in practice, silica and other minor scales are not covered. The Pitzer parameters are fitted to 200 °C, but for hot, concentrated brine they rest mainly on single-salt data, and no comparison with plant data has been made.</p>
         </>
       )}
