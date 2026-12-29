@@ -1,8 +1,9 @@
 # Roadmap
 
-Prinsip: satu fondasi termal bersama, lalu satu proses pada satu waktu. Setiap engine punya kasus acuan dari referensi tertulis, tes, dan dokumen dasar model (persamaan, sumber, batas) sebelum UI-nya dibangun.
+Prinsip: satu fondasi termal bersama, lalu satu proses pada satu waktu. Setiap proses (fase 2 sampai 4) selesai dalam tiga bagian: engine dengan kasus acuan dan tes, dokumen dasar model (persamaan, sumber, batas), lalu UI/UX-nya: form input, diagram alir, tabel stream dan hasil, grafik profil suhu, peringatan batas desain, report PDF, dan tampilan HP.
 
-## Fase 1: fondasi termal (`src/studio/thermo/`)
+## Fase 1: fondasi termal (`src/studio/thermo/`): selesai
+Rincian sumber, rentang, dan hasil verifikasi: [THERMO_BASIS.md](THERMO_BASIS.md).
 - Properti air laut: densitas, kalor jenis, entalpi, kenaikan titik didih (BPE), non-equilibrium allowance (NEA), dengan rentang berlaku yang jelas.
 - Properti uap jenuh dan panas laten.
 - Neraca massa dan energi generik untuk satu unit (efek, stage, kondensor), dengan pemeriksaan penutupan neraca.
@@ -11,7 +12,6 @@ Prinsip: satu fondasi termal bersama, lalu satu proses pada satu waktu. Setiap e
 ## Fase 2: MED
 - Model efek berurutan (feed forward / parallel), kondensor akhir, pre-heater, opsi TVC.
 - Batas desain: suhu brine teratas terhadap kerak, TTD, laju blowdown, rasio konsentrasi.
-- Diagram alir, tabel stream, peringatan pada unit, report PDF.
 
 ## Fase 3: MSF
 - Model stage flash berurutan (once-through / brine recirculation), brine heater, heat rejection.

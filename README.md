@@ -5,7 +5,7 @@ Nama produk masih sementara; ubah di `src/lib/brand.ts`.
 
 ## Status
 
-Kerangka aplikasi sudah jalan: login dan setup admin, manajemen pengguna, project (simpan, riwayat versi, berbagi, salin, impor/ekspor), PostgreSQL dengan migrasi, Docker, CI, dan tes. Halaman kerja (`src/studio/`) baru memuat dokumen project (proses, debit umpan, salinitas, suhu air laut). **Belum ada engine perhitungan.**
+Kerangka aplikasi sudah jalan: login dan setup admin, manajemen pengguna, project (simpan, riwayat versi, berbagi, salin, impor/ekspor), PostgreSQL dengan migrasi, Docker, CI, dan tes. Halaman kerja (`src/studio/`) baru memuat dokumen project (proses, debit umpan, salinitas, suhu air laut). Fondasi termal (`src/studio/thermo/`: properti air laut dan uap, BPE, pencampuran dan flash dengan neraca tertutup, indikator kinerja) sudah ada dan teruji, lihat [docs/THERMO_BASIS.md](docs/THERMO_BASIS.md). **Belum ada model proses (MED/MSF/MVC/TVC) maupun UI hasilnya.**
 
 Dasar kerangka ini diambil dari proyek RO Studio (sultanzaki/ro-zekindo), tanpa kode perhitungan, monitoring, maupun akses per fitur.
 
