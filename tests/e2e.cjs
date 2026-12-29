@@ -31,18 +31,29 @@ const log = m => console.log('•', m);
   // Create a project, change the basis, save, reload.
   await page.click('button:has-text("New project")'); await page.fill('#pname', 'Plant A'); await page.click('dialog button:has-text("Create")');
   await page.waitForURL(/\/projects\/[0-9a-f-]{36}$/); await page.waitForSelector('.studio');
-  await page.click('[role="radio"]:has-text("MSF")');
-  await page.fill('.st-grid label:has-text("Seawater feed") input', '750');
+  await page.waitForSelector('.st-kpi');
+  const cap = page.locator('.st-field:has-text("Distillate capacity") input');
+  await cap.fill('8000');
+  await page.waitForFunction(() => /GOR/.test(document.body.innerText));
   await page.click('.st-head button:has-text("Save")');
-  await page.waitForFunction(() => document.body.innerText.includes('All changes saved')); log('project edited and saved');
-  await page.reload(); await page.waitForSelector('.studio');
-  assert.equal(await page.inputValue('.st-grid label:has-text("Seawater feed") input'), '750');
-  assert.equal(await page.getAttribute('[role="radio"]:has-text("MSF")', 'aria-checked'), 'true'); log('changes persist after reload');
+  await page.waitForFunction(() => document.body.innerText.includes('All changes saved')); log('MED design edited, calculated and saved');
+  await page.reload(); await page.waitForSelector('.st-kpi');
+  assert.equal(await page.locator('.st-field:has-text("Distillate capacity") input').inputValue(), '8000'); log('changes persist after reload');
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#med-pdf')]);
+  const fs = require('node:fs'); const pdf = fs.readFileSync(await dl.path());
+  assert.equal(pdf.subarray(0, 4).toString(), '%PDF'); assert.ok(pdf.length > 5000); assert.match(dl.suggestedFilename(), /^MED_Report_Plant_A_\d{8}\.pdf$/); log('PDF report downloads');
+  // An impossible design shows the reason instead of numbers.
+  await page.locator('.st-field:has-text("Number of effects") input').fill('24');
+  await page.waitForSelector('.st-error-card'); log('impossible design explains itself');
+  await page.locator('.st-field:has-text("Number of effects") input').fill('6');
+  await page.waitForSelector('.st-kpi');
+  // The other processes are visible but not yet available.
+  await page.click('.st-tabs button:has-text("MSF")'); await page.waitForSelector('text=added in a later phase'); log('MSF placeholder shown');
+  await page.click('.st-tabs button:has-text("MED")');
 
-  // The list shows the process and feed.
   await page.goto(BASE + '/projects');
   await page.waitForSelector('.proj:has-text("Plant A")');
-  assert.ok(/MSF/.test(await page.locator('.proj:has-text("Plant A")').innerText())); log('project list shows the process');
+  assert.ok(/MED/.test(await page.locator('.proj:has-text("Plant A")').innerText())); log('project list shows the process');
 
   assert.deepEqual(errors, [], 'no browser errors: ' + errors.join('\n'));
   await browser.close();

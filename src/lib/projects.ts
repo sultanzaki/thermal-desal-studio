@@ -2,17 +2,17 @@ import type { Sql } from './db.ts';
 import { HttpError } from './auth.ts';
 import { AUTO_INTERVAL_MINUTES, snapshot } from './versions.ts';
 import { requireRole, type Role } from './access.ts';
-import { DEFAULT_CONFIG, normalizeConfig, validateConfig } from '../studio/model.ts';
+import { DEFAULT_CONFIG, normalizeConfig, validateConfig, type StudioConfig } from '../studio/model.ts';
 
 export const MAX_PROJECT_BYTES = 2_000_000;
 export const MAX_PROJECTS_PER_USER = 200;
 
-export interface ProjectData { schema: 1; config: { name: string; [k: string]: unknown }; [k: string]: unknown }
-export interface ProjectSummary { id: string; name: string; status: 'open' | 'closed'; revision: number; opened_at: Date | null; closed_at: Date | null; created_at: Date; updated_at: Date; process: string | null; feed: number | null; tds: number | null; role: Role; owner: string }
-export interface Project extends Omit<ProjectSummary, 'process' | 'feed' | 'tds' | 'role' | 'owner'> { data: ProjectData; role: Role; owner: string }
+export interface ProjectData { schema: 1; config: StudioConfig; [k: string]: unknown }
+export interface ProjectSummary { id: string; name: string; status: 'open' | 'closed'; revision: number; opened_at: Date | null; closed_at: Date | null; created_at: Date; updated_at: Date; process: string | null; capacity: number | null; effects: number | null; role: Role; owner: string }
+export interface Project extends Omit<ProjectSummary, 'process' | 'capacity' | 'effects' | 'role' | 'owner'> { data: ProjectData; role: Role; owner: string }
 
 export function defaultProjectData(name: string): ProjectData {
-  const config = structuredClone(DEFAULT_CONFIG) as ProjectData['config'];
+  const config = structuredClone(DEFAULT_CONFIG);
   config.name = name;
   return { schema: 1, config: normalizeConfig(config) } as ProjectData;
 }
@@ -34,7 +34,7 @@ export function validateProjectData(data: unknown): ProjectData {
 
 const summary = (sql: Sql, userId: string) => sql<ProjectSummary[]>`
   select p.id, p.name, p.status, p.revision, p.opened_at, p.closed_at, p.created_at, p.updated_at,
-         p.data->'config'->>'process' as process, (p.data->'config'->>'feed')::float8 as feed, (p.data->'config'->>'tds')::float8 as tds,
+         p.data->'config'->>'process' as process, (p.data->'config'->'med'->>'capacity')::float8 as capacity, (p.data->'config'->'med'->>'effects')::int as effects,
          case when p.user_id = ${userId} then 'owner' else m.role end as role,
          coalesce(nullif(o.name, ''), o.email) as owner
   from projects p

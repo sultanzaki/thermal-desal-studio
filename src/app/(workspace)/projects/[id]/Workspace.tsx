@@ -141,7 +141,7 @@ export default function Workspace({ id, name, revision, data, role, owner, meId 
 
   return (
     <>
-      <Studio project={data} onChange={onChange} onSave={persist} headerExtra={headerExtra} menuExtra={menuExtra} unsaved={status.kind === 'dirty'} onExit={closeProject} handleRef={handle} />
+      <Studio project={data} readOnly={!canEdit} onChange={onChange} onSave={persist} headerExtra={headerExtra} menuExtra={menuExtra} unsaved={status.kind === 'dirty'} onExit={closeProject} handleRef={handle} />
       {share && <ShareDialog projectId={id} projectName={name} meId={meId} onClose={() => setShare(false)} />}
       {history && <HistoryDialog projectId={id} canEdit={canEdit} hasUnsaved={dirty.current} beforeSave={flush} onClose={() => setHistory(false)}
         onRestored={() => { dirty.current = false; window.location.reload(); }} />}

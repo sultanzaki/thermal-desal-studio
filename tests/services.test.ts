@@ -5,6 +5,7 @@ import type { Sql } from '../src/lib/db.ts';
 import { login, sessionUser, setupFirstAdmin, destroySession, HttpError } from '../src/lib/auth.ts';
 import { createUser, deleteUser, listUsers, updateProfile, updateUser } from '../src/lib/users.ts';
 import { closeProject, createProject, deleteProject, getProject, listProjects, openProject, renameProject, saveProject } from '../src/lib/projects.ts';
+import { DEFAULT_MED } from '../src/studio/med/model.ts';
 import { hashPassword, verifyPassword } from '../src/lib/password.ts';
 
 let sql: Sql;
@@ -112,17 +113,17 @@ test('projects: create/list/get isolation, save with revision, rename, delete', 
   await rejects(getProject(sql, eve, pid), 404);                                      // other users cannot read
   await rejects(getProject(sql, alice, 'not-a-uuid'), 404);
   assert.equal((await listProjects(sql, eve)).length, 0);
-  assert.equal((await listProjects(sql, alice))[0].feed, 500);
+  assert.equal((await listProjects(sql, alice))[0].capacity, DEFAULT_MED.capacity);
 
-  const edited = structuredClone(p.data); edited.config.feed = 33; edited.config.name = 'Plant A v2';
+  const edited = structuredClone(p.data); edited.config.med.capacity = 33; edited.config.name = 'Plant A v2';
   const saved = await saveProject(sql, alice, pid, 0, edited);
   assert.equal(saved.revision, 1); assert.equal(saved.name, 'Plant A v2');
   await rejects(saveProject(sql, alice, pid, 0, edited), 409);                        // stale revision
   await rejects(saveProject(sql, eve, pid, 1, edited), 404);                          // not yours
-  await rejects(saveProject(sql, alice, pid, 1, { schema: 1, config: { ...edited.config, feed: -5 } }), 400);   // engine validation
+  await rejects(saveProject(sql, alice, pid, 1, { schema: 1, config: { ...edited.config, med: { ...edited.config.med, capacity: -5 } } }), 400);   // engine validation
   await rejects(saveProject(sql, alice, pid, 1, { schema: 2, config: edited.config }), 400);
   await rejects(saveProject(sql, alice, pid, 1.5, edited), 400);
-  assert.equal((await getProject(sql, alice, pid)).data.config.feed, 33);
+  assert.equal((await getProject(sql, alice, pid)).data.config.med.capacity, 33);
 
   await renameProject(sql, alice, pid, 'Renamed');
   const r = await getProject(sql, alice, pid);
@@ -131,7 +132,7 @@ test('projects: create/list/get isolation, save with revision, rename, delete', 
   await rejects(renameProject(sql, alice, pid, '   '), 400);
 
   const copy = await createProject(sql, alice, { name: 'Copy', copyFrom: pid });
-  assert.equal((await getProject(sql, alice, copy)).data.config.feed, 33);
+  assert.equal((await getProject(sql, alice, copy)).data.config.med.capacity, 33);
   await rejects(createProject(sql, eve, { name: 'Steal', copyFrom: pid }), 404);
 
   await rejects(deleteProject(sql, eve, pid), 404);
@@ -144,9 +145,9 @@ test('projects: open/close lifecycle saves final state atomically', async () => 
   const pid = await createProject(sql, u, { name: 'Lifecycle' });
   await openProject(sql, u, pid);
   let p = await getProject(sql, u, pid); assert.equal(p.status, 'open'); assert.ok(p.opened_at);
-  const d = structuredClone(p.data); d.config.feed = 44;
+  const d = structuredClone(p.data); d.config.med.capacity = 44;
   await closeProject(sql, u, pid, { revision: p.revision, data: d });
-  p = await getProject(sql, u, pid); assert.equal(p.status, 'closed'); assert.ok(p.closed_at); assert.equal(p.data.config.feed, 44);
+  p = await getProject(sql, u, pid); assert.equal(p.status, 'closed'); assert.ok(p.closed_at); assert.equal(p.data.config.med.capacity, 44);
   // a stale close must fail and leave the project open
   await openProject(sql, u, pid);
   await rejects(closeProject(sql, u, pid, { revision: 0, data: d }), 409);
@@ -174,14 +175,14 @@ test('version history: periodic snapshots, close checkpoints, manual versions, r
   assert.equal((await listVersions(sql, pid)).length, 0);
 
   const p = await getProject(sql, owner, pid);
-  const d1 = structuredClone(p.data); d1.config.feed = 21;
+  const d1 = structuredClone(p.data); d1.config.med.capacity = 21;
   await saveProject(sql, owner, pid, 0, d1);
   assert.equal((await listVersions(sql, pid)).length, 1, 'first save is recorded');
-  const d2 = structuredClone(d1); d2.config.feed = 22;
+  const d2 = structuredClone(d1); d2.config.med.capacity = 22;
   await saveProject(sql, owner, pid, 1, d2);
   assert.equal((await listVersions(sql, pid)).length, 1, 'autosaves within 10 minutes do not pile up');
   await sql`update project_versions set created_at = now() - interval '11 minutes' where project_id = ${pid}`;
-  const d3 = structuredClone(d1); d3.config.feed = 23;
+  const d3 = structuredClone(d1); d3.config.med.capacity = 23;
   await saveProject(sql, owner, pid, 2, d3);
   assert.equal((await listVersions(sql, pid)).length, 2, 'a later save is recorded');
   await saveProject(sql, owner, pid, 3, d3);
@@ -189,7 +190,7 @@ test('version history: periodic snapshots, close checkpoints, manual versions, r
 
   await closeProject(sql, owner, pid);
   assert.equal((await listVersions(sql, pid)).length, 2, 'closing an unchanged project adds nothing');
-  const d4 = structuredClone(d3); d4.config.feed = 24;
+  const d4 = structuredClone(d3); d4.config.med.capacity = 24;
   await saveProject(sql, owner, pid, 4, d4);
   await closeProject(sql, owner, pid);
   const afterClose = await listVersions(sql, pid);
@@ -202,18 +203,18 @@ test('version history: periodic snapshots, close checkpoints, manual versions, r
   assert.equal(manual.label, 'Design basis'); assert.equal(manual.author, 'hist@example.com');
 
   // unsaved-to-history work in progress: this is what a restore must not lose
-  const wip = await getProject(sql, owner, pid); const dw = structuredClone(wip.data); dw.config.feed = 25;
+  const wip = await getProject(sql, owner, pid); const dw = structuredClone(wip.data); dw.config.med.capacity = 25;
   await saveProject(sql, owner, pid, wip.revision, dw);
   const old = (await listVersions(sql, pid)).find(v => (v.reason === 'auto'))!;
   const oldData = (await getVersion(sql, pid, old.id)).data;
   const restored = await restoreVersion(sql, owner, pid, old.id);
   const now = await getProject(sql, owner, pid);
-  assert.equal(now.data.config.feed, oldData.config.feed); assert.equal(now.revision, restored.revision);
+  assert.equal(now.data.config.med.capacity, oldData.config.med.capacity); assert.equal(now.revision, restored.revision);
   const backup = (await listVersions(sql, pid)).find(v => v.reason === 'restore')!;
   assert.match(backup.label!, /Before restoring/);
-  assert.equal((await getVersion(sql, pid, backup.id)).data.config.feed, 25, 'the replaced state is kept, so a restore can be undone');
+  assert.equal((await getVersion(sql, pid, backup.id)).data.config.med.capacity, 25, 'the replaced state is kept, so a restore can be undone');
   await restoreVersion(sql, owner, pid, backup.id);
-  assert.equal((await getProject(sql, owner, pid)).data.config.feed, 25);
+  assert.equal((await getProject(sql, owner, pid)).data.config.med.capacity, 25);
 
   await rejects(restoreVersion(sql, other, pid, old.id), 404);
   await rejects(getVersion(sql, pid, 'not-a-uuid'), 404);
@@ -223,7 +224,7 @@ test('version history: periodic snapshots, close checkpoints, manual versions, r
   // pruning keeps manual versions and caps automatic ones
   for (let i = 0; i < MAX_AUTOMATIC_VERSIONS + 5; i++) {
     const cur = await getProject(sql, owner, pid);
-    const d = structuredClone(cur.data); d.config.feed = 30 + i * 0.1;
+    const d = structuredClone(cur.data); d.config.med.capacity = 30 + i * 0.1;
     await sql`update project_versions set created_at = now() - interval '11 minutes' where project_id = ${pid} and created_at > now() - interval '11 minutes'`;
     await saveProject(sql, owner, pid, cur.revision, d);
   }
@@ -267,7 +268,7 @@ test('sharing: owner/editor/viewer permissions across projects, versions, member
   const view = await getProject(sql, vw, pid); assert.equal(view.role, 'viewer');
 
   // viewer: read only
-  const d = structuredClone(view.data); d.config.feed = 26;
+  const d = structuredClone(view.data); d.config.med.capacity = 26;
   await rejects(saveProject(sql, vw, pid, view.revision, d), 403);
   await rejects(renameProject(sql, vw, pid, 'Mine now'), 403);
   await rejects(deleteProject(sql, vw, pid), 403);
@@ -280,7 +281,7 @@ test('sharing: owner/editor/viewer permissions across projects, versions, member
 
   // editor: can change content and versions, not ownership matters
   await saveProject(sql, ed, pid, view.revision, d);
-  assert.equal((await getProject(sql, owner, pid)).data.config.feed, 26);
+  assert.equal((await getProject(sql, owner, pid)).data.config.med.capacity, 26);
   await createManualVersion(sql, ed, pid, 'Editor checkpoint');
   assert.equal((await listVersions(sql, pid)).find(v => v.label === 'Editor checkpoint')!.author, 'ed@example.com');
   await rejects(renameProject(sql, ed, pid, 'Hijack'), 403);

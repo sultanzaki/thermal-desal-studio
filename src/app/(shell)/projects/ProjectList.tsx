@@ -7,7 +7,7 @@ import TimeAgo from '@/components/TimeAgo.tsx';
 import { IconClose, IconCopy, IconEdit, IconPlus, IconSearch, IconShare, IconTrash, IconUpload, IconLeave } from '@/components/icons.tsx';
 
 export interface ProjectItem {
-  id: string; name: string; status: 'open' | 'closed'; process: string | null; feed: number | null; tds: number | null;
+  id: string; name: string; status: 'open' | 'closed'; process: string | null; capacity: number | null; effects: number | null;
   role: 'owner' | 'editor' | 'viewer'; owner: string; updated_at: string; opened_at: string | null;
 }
 type DialogModal = { kind: 'new' } | { kind: 'rename' | 'delete' | 'copy'; p: ProjectItem };
@@ -68,8 +68,8 @@ export default function ProjectList({ initial, meId }: { initial: ProjectItem[];
           : <span className="pill role">{p.role === 'editor' ? 'Can edit' : 'View only'}</span>}</div>
         <div className="facts">
           <span><b>{proc(p)}</b><i>Process</i></span>
-          <span><b>{n1(p.feed)} m³/h</b><i>Seawater feed</i></span>
-          <span><b>{n1(p.tds)} mg/L</b><i>Feed TDS</i></span>
+          <span><b>{n1(p.capacity)} m³/day</b><i>Capacity</i></span>
+          <span><b>{p.effects ?? '—'}</b><i>Effects</i></span>
           <span><b><TimeAgo iso={p.updated_at} /></b><i>Last edited</i></span>
           {p.role !== 'owner' && <span><b>{p.owner}</b><i>Shared by</i></span>}
         </div>

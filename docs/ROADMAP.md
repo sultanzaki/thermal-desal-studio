@@ -9,7 +9,8 @@ Rincian sumber, rentang, dan hasil verifikasi: [THERMO_BASIS.md](THERMO_BASIS.md
 - Neraca massa dan energi generik untuk satu unit (efek, stage, kondensor), dengan pemeriksaan penutupan neraca.
 - Ukuran dasar: luas perpindahan panas dari U dan LMTD; indikator kinerja (GOR, performance ratio, konsumsi energi spesifik).
 
-## Fase 2: MED
+## Fase 2: MED: selesai (versi pertama)
+Engine, UI, dan report PDF ada. Rincian dan keterbatasan: [MED_BASIS.md](MED_BASIS.md). Sisa untuk versi berikutnya: pre-heater umpan, efek dengan luas sama, pembandingan dengan data plant. Opsi TVC dikerjakan di fase 4.
 - Model efek berurutan (feed forward / parallel), kondensor akhir, pre-heater, opsi TVC.
 - Batas desain: suhu brine teratas terhadap kerak, TTD, laju blowdown, rasio konsentrasi.
 

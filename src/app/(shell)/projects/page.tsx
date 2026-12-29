@@ -11,6 +11,6 @@ export const dynamic = 'force-dynamic';
 export default async function ProjectsPage() {
   const user = (await getCurrentUser())!;
   const rows = await listProjects(db(), user.id);
-  const initial: ProjectItem[] = rows.map(r => ({ id: r.id, name: r.name, status: r.status, process: r.process, feed: r.feed, tds: r.tds, role: r.role, owner: r.owner, updated_at: r.updated_at.toISOString(), opened_at: r.opened_at?.toISOString() ?? null }));
+  const initial: ProjectItem[] = rows.map(r => ({ id: r.id, name: r.name, status: r.status, process: r.process, capacity: r.capacity, effects: r.effects, role: r.role, owner: r.owner, updated_at: r.updated_at.toISOString(), opened_at: r.opened_at?.toISOString() ?? null }));
   return <ProjectList initial={initial} meId={user.id} />;
 }
