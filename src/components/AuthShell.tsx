@@ -6,7 +6,7 @@ export default function AuthShell({ children }: { children: ReactNode }) {
   return (
     <div className="auth-page">
       <header className="auth-top">
-        <img src="/assets/zekindo-chemicals-white.png" alt="ZEKINDO Chemicals" width="132" height="44" />
+        <img src="/assets/zekindo-logo-white.png" alt="ZEKINDO Chemicals" width="165" height="55" />
         <a href="https://zekindo.co.id/">Corporate website</a>
       </header>
       <div className="auth-hero" aria-hidden="true"><b><i className="cyan" /><i className="blue" /><i className="light" /></b></div>

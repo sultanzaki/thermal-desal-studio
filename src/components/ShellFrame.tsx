@@ -51,7 +51,7 @@ export default function ShellFrame({ user, children }: { user: { name: string; e
     <div className={`ui app-frame ${collapsed ? 'is-collapsed' : ''} ${drawer ? 'drawer-open' : ''}`}>
       <aside className="sidebar" id="sidebar" aria-label="Application sidebar">
         <div className="sb-head">
-          <Link className="sb-brand" href={home} aria-label={BRAND}><img className="sb-logo" src="/assets/zekindo-chemicals-white.png" alt="ZEKINDO Chemicals" width="108" height="36" /><img className="sb-mark" src="/assets/zekindo-mark-white.png" alt="" width="34" height="34" /></Link>
+          <Link className="sb-brand" href={home} aria-label={BRAND}><img className="sb-logo" src="/assets/zekindo-logo-white.png" alt="ZEKINDO Chemicals" width="108" height="36" /><img className="sb-mark" src="/assets/zekindo-mark-blue.png" alt="" width="34" height="34" /></Link>
           <button className="sb-close" type="button" aria-label="Close menu" onClick={() => setDrawer(false)}>×</button>
         </div>
         <nav id="nav" aria-label="Main navigation">
