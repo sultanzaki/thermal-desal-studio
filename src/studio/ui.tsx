@@ -45,7 +45,7 @@ export function LineChart({ labels, series, xLabel, unit = '°C', every = 1 }: {
         {labels.map((l, i) => (i % every === 0 || i === n - 1) && <text key={i} x={x(i)} y={H - 18} textAnchor="middle">{l}</text>)}
         <text x={(L + W - R) / 2} y={H - 2} textAnchor="middle" className="axis">{xLabel}</text>
         <text x={12} y={(T + H - B) / 2} transform={`rotate(-90 12 ${(T + H - B) / 2})`} textAnchor="middle" className="axis">{unit}</text>
-        {series.map(s => <path key={s.name} className={s.cls} d={line(s.values)} />)}
+        {series.map(s => <path key={s.name} className={s.cls} pathLength={1} d={line(s.values)} />)}
         {n <= 14 && series.map(s => s.values.map((v, i) => <circle key={s.name + i} cx={x(i)} cy={y(v)} r={hover === i ? 5 : 3.2} className={s.cls} />))}
         {hover !== null && <line x1={x(hover)} x2={x(hover)} y1={T} y2={H - B} className="cross" />}
         <rect x={L} y={T} width={W - L - R} height={H - T - B} className="hit" />

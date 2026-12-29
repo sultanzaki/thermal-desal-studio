@@ -145,3 +145,30 @@
 .st-streams div{background:#fff;border:1px solid var(--line-2);border-radius:10px;padding:7px 11px;display:grid}.st-streams span{font-size:11.5px;color:var(--muted)}.st-streams b{font-size:13px;font-variant-numeric:tabular-nums}
 .st-chart{overflow-x:auto}.st-chart svg{min-width:520px}
 @media (max-width:980px){.st-head{flex-wrap:wrap}.st-head>b{order:5;flex-basis:100%;max-width:none;font-size:15px}.st-sep{display:none}}
+
+/* ---- workspace micro-interactions ---- */
+.st-btn{transition:background-color .15s,border-color .15s,box-shadow .2s,transform .12s var(--ease,ease)}
+.st-btn:hover{transform:translateY(-1px)}.st-btn:active{transform:scale(.97)}.st-btn.ghost:hover{transform:none}
+.st-btn.primary:hover{box-shadow:0 8px 18px rgba(8,125,224,.32)}
+.st-state{transition:background-color .25s,color .25s}
+.st-state[data-kind=dirty]::before{animation:st-pulse 1.4s ease-in-out infinite}
+.st-state[data-kind=saved]::before,.st-state[data-kind=idle]::before{animation:st-pop .4s cubic-bezier(.2,.7,.2,1)}
+@keyframes st-pulse{50%{transform:scale(1.5);opacity:.5}}@keyframes st-pop{0%{transform:scale(0)}70%{transform:scale(1.5)}100%{transform:scale(1)}}
+.st-tabs button{transition:color .15s,background-color .15s}.st-tabs button:hover:not([aria-selected=true]){background:#eef5fb}
+.st-tabs .glyph{transition:transform .25s cubic-bezier(.34,1.56,.64,1),background-color .15s,color .15s}
+.st-tabs button:hover .glyph{transform:scale(1.12) rotate(-4deg)}.st-tabs button[aria-selected=true] .glyph{transform:scale(1.05)}
+.st-kpi{transition:transform .2s cubic-bezier(.2,.7,.2,1),box-shadow .2s}.st-kpi:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(6,40,77,.1)}
+.st-kpi:nth-child(2){animation-delay:.04s}.st-kpi:nth-child(3){animation-delay:.08s}.st-kpi:nth-child(4){animation-delay:.12s}.st-kpi:nth-child(5){animation-delay:.16s}.st-kpi:nth-child(6){animation-delay:.2s}.st-kpi:nth-child(7){animation-delay:.24s}
+.st-banner{animation:st-in .3s ease both}.st-banner svg{animation:st-pop .5s cubic-bezier(.2,.7,.2,1) .1s both}
+.st-check-chip{transition:transform .15s,box-shadow .15s}.st-check-chip:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(6,40,77,.08)}
+.st-field>span,.st-field input,.st-field select{transition:border-color .15s,box-shadow .2s,background-color .15s}
+.st-field:hover>span{border-color:#9fbdd6}
+.st-field:focus-within>label,.st-field:focus-within>b{color:var(--blue)}
+.st-chart svg path[class]:not(.area){stroke-dasharray:1;stroke-dashoffset:1;animation:st-draw .9s cubic-bezier(.4,0,.2,1) forwards}
+@keyframes st-draw{to{stroke-dashoffset:0}}
+.st-bar i{transform-origin:left;animation:st-grow .7s cubic-bezier(.2,.7,.2,1) both}@keyframes st-grow{from{transform:scaleX(0)}}
+.st-bar:nth-child(2) i{animation-delay:.06s}.st-bar:nth-child(3) i{animation-delay:.12s}.st-bar:nth-child(4) i{animation-delay:.18s}
+.st-table tbody tr{transition:background-color .12s}
+.st-diagram g[class*=node]{transition:transform .2s}
+.st-card{animation:st-in .3s ease both}
+@media (prefers-reduced-motion:reduce){.st-chart svg path{animation:none!important;stroke-dasharray:none!important;stroke-dashoffset:0!important}.st-bar i,.st-banner,.st-banner svg,.st-state::before{animation:none!important}.st-kpi:hover,.st-btn:hover{transform:none}}

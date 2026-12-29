@@ -1,3 +1,4 @@
+import { LOGO_NAVY } from './logo-data.ts';
 /** Shared pieces of the PDF reports (pdfmake document definitions). */
 export const NAVY = '#0b2f55', BLUE = '#197fae', GRID = '#d3e0ec', MUTED = '#60717e', WARN = '#6b4a00';
 export const f = (v: number, d = 1) => (Number.isFinite(v) ? v.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }) : '-');
@@ -22,7 +23,7 @@ export function frame(brand: string, kind: string, title: string, content: unkno
     info: { title: `${brand}: ${kind}, ${title}`, author: brand },
     defaultStyle: { fontSize: 9, color: '#243442' },
     styles: { h: { fontSize: 12, bold: true, color: NAVY }, title: { fontSize: 20, bold: true, color: NAVY } },
-    header: { margin: [36, 22, 36, 0], columns: [{ text: brand, color: BLUE, bold: true, fontSize: 9 }, { text: kind, alignment: 'right', color: MUTED, fontSize: 9 }] },
+    header: { margin: [36, 18, 36, 0], columns: [{ image: LOGO_NAVY, width: 78 }, { text: kind, alignment: 'right', color: MUTED, fontSize: 9 }] },
     footer: (page: number, pages: number) => ({ margin: [36, 0, 36, 0], columns: [{ text: 'Screening calculation, not a performance guarantee.', color: MUTED, fontSize: 8 }, { text: `${page} / ${pages}`, alignment: 'right', color: MUTED, fontSize: 8 }] }),
     content,
   };

@@ -56,7 +56,7 @@
 .is-collapsed .sb-head{padding:0;justify-content:center}
 .is-collapsed .sb-brand{width:46px;height:34px;justify-content:center;
   background:none}
-.is-collapsed .sb-brand img{display:none}
+.is-collapsed .sb-brand .sb-logo{display:none}
 .is-collapsed .sb-label,.is-collapsed .sb-meta{display:none}
 .is-collapsed .sidebar .nav-item,.is-collapsed .nav-item{justify-content:center;font-size:0!important;gap:0;padding:0}
 .is-collapsed .sb-foot{justify-content:center;padding:14px 0}
@@ -109,7 +109,7 @@
   .sb-scrim[hidden]{display:none}
   .is-collapsed .sb-head{padding:0 20px 0 22px;justify-content:space-between}
   .is-collapsed .sb-brand{width:auto;background:none}
-  .is-collapsed .sb-brand img{display:block}
+  .is-collapsed .sb-brand .sb-logo{display:block}.is-collapsed .sb-brand .sb-mark{display:none}
   .is-collapsed .sb-meta{display:flex}
   .is-collapsed .sidebar .nav-item,.is-collapsed .nav-item{justify-content:flex-start;font-size:13.5px!important;gap:13px;padding:0 14px}
   .is-collapsed .sidebar .nav-item.active::after{display:none}
@@ -142,3 +142,15 @@
 @media(max-width:900px){.is-collapsed .sidebar .nav-group:not(.open) .nav-children>div{visibility:hidden}}
 .sb-name{display:block;color:#fff;font-weight:700;font-size:15px;letter-spacing:.01em;line-height:1.2;padding:2px 0}
 .app-frame.is-collapsed .sb-name{font-size:0}.app-frame.is-collapsed .sb-name::first-letter{font-size:18px}
+
+.sb-brand .sb-logo{height:36px;transition:opacity .2s,transform .2s}.sb-brand .sb-mark{display:none;height:34px;width:34px}.is-collapsed .sb-brand .sb-mark{display:block}
+.sb-brand:hover .sb-logo,.sb-brand:hover .sb-mark{transform:scale(1.04)}
+
+/* ---- sidebar micro-interactions ---- */
+.sidebar .nav-item{transition:background-color .15s,color .15s,transform .15s cubic-bezier(.2,.7,.2,1)}
+.sidebar .nav-item:hover:not(.active){transform:translateX(3px)}
+.sidebar .nav-item::before{transition:transform .2s cubic-bezier(.2,.7,.2,1),opacity .2s}
+.sidebar .nav-item:active{transform:scale(.97)}
+.sb-toggle{transition:background-color .15s,transform .3s cubic-bezier(.2,.7,.2,1)}.sb-toggle:hover{transform:scale(1.08)}.is-collapsed .sb-toggle:hover{transform:rotate(180deg) scale(1.08)}
+.sb-user .out{transition:background-color .15s,transform .15s}.sb-user .out:hover{transform:scale(1.04)}.sb-user .out:active{transform:scale(.95)}
+@media (prefers-reduced-motion:reduce){.sidebar .nav-item:hover:not(.active){transform:none}}

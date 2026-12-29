@@ -210,8 +210,37 @@ dialog.ui-dialog h2{font-size:22px;margin-bottom:8px}.ui-dialog .dlg-sub{color:v
 .feat-pick input{accent-color:var(--blue)}
 
 /* Wordmark and process thumbnails */
-.wordmark{display:inline-flex;align-items:center;gap:11px;color:#fff;font-size:18px;letter-spacing:-.01em}.wordmark b{font-weight:700}
 .proj-badge{position:relative;overflow:hidden;background:linear-gradient(180deg,#f7fbfe,#eaf2f9)}
 .proj-badge svg{position:absolute;inset:6px 6px 14px;width:calc(100% - 12px);height:calc(100% - 20px)}
 .proj-badge b{position:absolute;right:8px;bottom:3px;font-size:11px;letter-spacing:.1em;color:#0b2f55;font-weight:700}
-@media(max-width:520px){.wordmark{font-size:16px}}
+
+/* ---- Micro-interactions: everything respects prefers-reduced-motion (see the block above) ---- */
+:root{--ease:cubic-bezier(.2,.7,.2,1)}
+.btn,.st-btn{will-change:transform}
+.btn:hover:not(:disabled){transform:translateY(-1px)}
+.btn.primary:hover:not(:disabled){box-shadow:0 1px 0 rgba(255,255,255,.2) inset,0 8px 18px rgba(8,125,224,.32)}
+.btn:active:not(:disabled){transform:translateY(0) scale(.97);transition-duration:.05s}
+.btn.ghost:hover:not(:disabled){transform:none}
+.icon-btn{transition:background-color .15s,transform .15s var(--ease)}.icon-btn:hover{transform:scale(1.08)}.icon-btn:active{transform:scale(.92)}
+.ui input,.ui select,.ui-dialog input,.ui-dialog select{transition:border-color .15s,box-shadow .2s,background-color .15s}
+.ui input:hover:not(:focus):not([readonly]),.ui select:hover:not(:focus){border-color:#9fbdd6}
+.field label{transition:color .15s}.field:focus-within label{color:var(--blue-d,#0568b8)}
+/* pages and lists enter softly */
+.app-main>main,.app-main>.page,.app-main>section{animation:page-in .32s var(--ease) both}
+@keyframes page-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.proj{transition:transform .2s var(--ease),box-shadow .2s,border-color .2s;animation:page-in .36s var(--ease) both}
+.proj:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(6,40,77,.1);border-color:#b9d3e8}
+.proj:nth-child(2){animation-delay:.04s}.proj:nth-child(3){animation-delay:.08s}.proj:nth-child(4){animation-delay:.12s}.proj:nth-child(5){animation-delay:.16s}.proj:nth-child(n+6){animation-delay:.2s}
+.proj-badge{transition:transform .3s var(--ease)}.proj:hover .proj-badge{transform:scale(1.03)}
+.proj-badge .pt-flow{stroke-dasharray:4 3;animation:st-flow .9s linear infinite}
+.menu{transform-origin:top right;animation:menu-in .16s var(--ease) both}
+@keyframes menu-in{from{opacity:0;transform:scale(.94) translateY(-4px)}to{opacity:1;transform:none}}
+.menu button{transition:background-color .12s,padding-left .15s var(--ease)}.menu button:hover:not(:disabled){padding-left:16px}
+.panel{transition:box-shadow .2s,border-color .2s}.panel.panel-pad:focus-within{border-color:#b9d3e8;box-shadow:0 6px 22px rgba(6,40,77,.06)}
+.avatar{transition:transform .2s var(--ease),box-shadow .2s}.avatar:hover{transform:scale(1.06);box-shadow:0 0 0 4px rgba(8,125,224,.15)}
+.table tbody tr:hover{background:#f3f8fc}
+.rules .met{animation:rule-pop .3s var(--ease)}@keyframes rule-pop{50%{transform:scale(1.08)}}
+.chip{transition:background-color .15s,border-color .15s,transform .15s var(--ease)}.chip:active{transform:scale(.96)}
+.alert.ok::before{display:inline-block;animation:rule-pop .4s var(--ease)}
+.skel{min-height:12px}
+@media (prefers-reduced-motion:reduce){.app-main>*,.proj,.menu,.rules .met{animation:none!important}.btn:hover:not(:disabled),.proj:hover{transform:none}}
