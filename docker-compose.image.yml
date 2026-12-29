@@ -1,0 +1,10 @@
+# For people who only want to RUN the app (no source code, no build).
+# 1. Save this file as docker-compose.yml next to a .env file with DATABASE_URL and SETUP_TOKEN.
+# 2. docker compose up -d      (update later:  docker compose pull && docker compose up -d)
+services:
+  app:
+    image: ghcr.io/sultanzaki/thermal-desal-studio:latest
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "3000:3000"

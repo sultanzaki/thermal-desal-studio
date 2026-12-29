@@ -1,0 +1,18 @@
+{
+  "source": "USGS PHREEQC pitzer.dat, evaluated with bundled phreeqc_yldev 0.1.0 WebAssembly",
+  "databaseUrl": "https://raw.githubusercontent.com/usgs-coupled/phreeqc3/master/database/pitzer.dat",
+  "databaseSha256": "dada3271bb67d249b99c93fef870134e9cb342fc5e6aa94796fd33cacc3383ba",
+  "conditions": "SOLUTION: pH 7, Na and Cl equal mol/kgw, specified temperature, default pressure; SELECTED_OUTPUT -high_precision true -totals Na Cl -activities H2O",
+  "columns": ["temperature_C", "Na_molality", "Cl_molality", "log10_water_activity"],
+  "rows": [
+    [10,0.01,0.01,-0.0001515717916337],
+    [10,0.1,0.1,-0.001459104136249],
+    [10,0.5,0.5,-0.00717647399015],
+    [25,0.01,0.01,-0.0001514840493939],
+    [25,0.1,0.1,-0.00145920362299],
+    [25,0.5,0.5,-0.007213345006029],
+    [40,0.01,0.01,-0.0001513654071532],
+    [40,0.1,0.1,-0.001457820303124],
+    [40,0.5,0.5,-0.007226694974256]
+  ]
+}

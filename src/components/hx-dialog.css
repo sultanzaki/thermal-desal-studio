@@ -1,0 +1,36 @@
+/* Self-contained: the calculator route does not load the signed-in area's stylesheet. */
+dialog.hx-dialog{--ink:#0d2b45;--muted:#587087;--line:#d9e7f2;--blue:#087de0;--blue-d:#0668bb;--bad:#b3261e;
+  margin:auto;border:0;background:#fff;border-radius:18px;padding:26px;width:min(560px,94vw);max-height:86vh;overflow:auto;color:var(--ink);
+  font:14.5px/1.55 Inter,"Segoe UI",Arial,sans-serif;box-shadow:0 30px 80px rgba(6,40,77,.4)}
+dialog.hx-dialog::backdrop{background:rgba(4,29,56,.55);backdrop-filter:blur(2px)}
+dialog.hx-dialog[open]{animation:hx-pop .18s ease both}@keyframes hx-pop{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+.hx-dialog h2{font-size:22px;margin:0 0 6px;font-weight:700;letter-spacing:-.015em}.hx-dialog h3{font-size:19px;margin:14px 0 2px}
+.hx-head{display:flex;justify-content:space-between;align-items:center}
+.hx-x{border:0;background:none;font-size:26px;line-height:1;color:var(--muted);cursor:pointer;border-radius:8px;padding:2px 10px}.hx-x:hover{background:#eaf1f8;color:var(--ink)}
+.hx-sub{color:var(--muted);margin:0 0 18px}.hx-muted{color:var(--muted)}
+.hx-alert{border-radius:10px;padding:10px 14px;margin:0 0 14px}.hx-alert.err{background:#fdeceb;color:#8f1d16;border:1px solid #f3c5c1}.hx-alert.ok{background:#e7f6ee;color:#14663f;border:1px solid #b8e0cb}
+.hx-new{display:flex;gap:10px;margin:4px 0 18px}
+.hx-new input{flex:1;font:inherit;padding:10px 12px;border:1px solid #bdd0e0;border-radius:10px;min-width:0}.hx-new input:focus{outline:0;border-color:var(--blue);box-shadow:0 0 0 3px rgba(8,125,224,.18)}
+.hx-btn{font:inherit;font-weight:600;font-size:14px;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;padding:9px 16px;cursor:pointer;transition:background-color .15s,border-color .15s}
+.hx-btn:hover:not(:disabled){border-color:#9fbdd6;background:#f8fbfe}.hx-btn:disabled{opacity:.5;cursor:not-allowed}
+.hx-btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}.hx-btn.primary:hover:not(:disabled){background:var(--blue-d);border-color:var(--blue-d)}
+.hx-btn.sm{padding:6px 12px;font-size:13.5px}.hx-btn.ghost{background:transparent;border-color:transparent;color:var(--muted)}.hx-btn.ghost:hover:not(:disabled){background:#e9f1f8;color:var(--ink)}
+.hx-btn.danger{color:var(--bad)}
+.hx-btn.is-busy{position:relative;color:transparent!important;pointer-events:none}
+.hx-btn.is-busy::after{content:"";position:absolute;inset:0;margin:auto;width:16px;height:16px;border-radius:50%;border:2px solid;border-color:#fff #ffffff55 #ffffff55;animation:hx-spin .7s linear infinite}
+.hx-btn:not(.primary).is-busy::after{border-color:var(--blue) #087de033 #087de033}@keyframes hx-spin{to{transform:rotate(360deg)}}
+.hx-btn:focus-visible,.hx-x:focus-visible{outline:3px solid rgba(8,125,224,.45);outline-offset:2px}
+.hx-list{list-style:none;margin:0;padding:0}
+.hx-list li{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:11px 4px;border-bottom:1px solid #e8f0f7}
+.hx-list li b{display:block;font-weight:600}.hx-list li span{font-size:13px}
+.hx-actions{display:flex;gap:6px;flex:none}
+.hx-facts{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;margin:16px 0 18px}.hx-facts dt{color:var(--muted)}.hx-facts dd{margin:0;font-weight:600}
+.hx-foot{display:flex;justify-content:flex-end;gap:10px;margin-top:8px}
+@media(prefers-reduced-motion:reduce){dialog.hx-dialog[open],.hx-btn.is-busy::after{animation:none}}
+.hx-add{display:grid;grid-template-columns:1fr auto auto;gap:8px;margin:4px 0 18px}
+.hx-add input,.hx-add select,.hx-select{font:inherit;padding:10px 12px;border:1px solid #bdd0e0;border-radius:10px;background:#fff;color:var(--ink);min-width:0}
+.hx-add input:focus,.hx-add select:focus,.hx-select:focus{outline:0;border-color:var(--blue);box-shadow:0 0 0 3px rgba(8,125,224,.18)}
+.hx-select{padding:6px 10px;font-size:14px}
+.hx-person{min-width:0}.hx-person b{display:block;font-weight:600;overflow-wrap:anywhere}
+.hx-pill{display:inline-block;font-size:12.5px;font-weight:600;padding:2px 10px;border-radius:999px;background:#e5f0fc;color:#0b5aa6;white-space:nowrap}
+@media(max-width:520px){.hx-add{grid-template-columns:1fr 1fr}.hx-add input{grid-column:1/-1}}
