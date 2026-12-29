@@ -81,6 +81,12 @@ const log = m => console.log('•', m);
   await page.reload(); await page.waitForSelector('.st-tabs button[aria-selected=true]:has-text("MED")');
   await page.click('.st-tabs button:has-text("MSF")'); await page.reload(); await page.waitForSelector('.st-tabs button[aria-selected=true]:has-text("MSF")'); log('last tab is remembered');
   await page.click('.st-tabs button:has-text("MED")');
+  // Reset can be undone; the diagram downloads as an image.
+  await page.fill('.st-field:has-text("Number of effects") input', '4'); await page.click('button:has-text("Reset to defaults")');
+  assert.equal(await page.inputValue('.st-field:has-text("Number of effects") input'), '6');
+  await page.click('.st-undo button'); assert.equal(await page.inputValue('.st-field:has-text("Number of effects") input'), '4'); log('reset to defaults can be undone');
+  const [png] = await Promise.all([page.waitForEvent('download'), page.click('button:has-text("Save as PNG")')]);
+  assert.equal(fs.readFileSync(await png.path()).subarray(1, 4).toString(), 'PNG'); assert.match(png.suggestedFilename(), /_flow_diagram\.png$/); log('diagram downloads as PNG');
   await page.fill('.st-field:has-text("Number of effects") input', '7');
   await page.keyboard.press('Control+s');
   await page.waitForFunction(() => /saved/i.test(document.querySelector('[data-testid=save-status]').textContent)); log('Ctrl+S saves');

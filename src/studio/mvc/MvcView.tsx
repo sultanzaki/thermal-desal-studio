@@ -1,6 +1,6 @@
 'use client';
 import { useMemo } from 'react';
-import { Banner, BalanceChips, Kpi, Num, fmt } from '../ui.tsx';
+import { Banner, BalanceChips, Kpi, Num, fmt, ResetButton, DiagramExport } from '../ui.tsx';
 import { DEFAULT_MVC, MvcError, solveMvc, type MvcInput, type MvcResult } from './model.ts';
 import { exportMvcPdf } from './report.ts';
 
@@ -61,7 +61,7 @@ export function MvcResults({ r, name }: { r: MvcResult; name: string }) {
       </div>
       <Banner warnings={r.warnings.length} balancePct={b.energyPct} />
       {r.warnings.length > 0 && <ul className="st-warns" role="status">{r.warnings.map(w => <li key={w}>{w}</li>)}</ul>}
-      <section className="st-card"><h2>Flow diagram</h2><Diagram r={r} /></section>
+      <section className="st-card"><div className="st-card-head"><h2>Flow diagram</h2><DiagramExport name={name} /></div><Diagram r={r} /></section>
       <section className="st-card"><h2>Heat exchangers</h2>
         <div className="st-table"><table>
           <thead><tr><th>Unit</th><th>Duty kW</th><th>Hot side °C</th><th>Cold side °C</th><th>ΔT / LMTD K</th><th>U kW/m²K</th><th>Area m²</th></tr></thead>
@@ -110,7 +110,7 @@ export default function MvcView({ mvc, name, onChange, canEdit = true }: { mvc: 
           <Num label="U, evaporator" unit="kW/m²K" value={mvc.uEvaporator} optional onChange={v => set('uEvaporator', v)} hint="Empty uses the El-Dessouky and Ettouney correlation." />
           <Num label="U, pre-heater" unit="kW/m²K" value={mvc.uPreheater} optional onChange={v => set('uPreheater', v)} hint="Empty uses 3.0." />
         </section>
-        <button type="button" className="st-btn" onClick={() => onChange({ ...DEFAULT_MVC })}>Reset to defaults</button>
+        <ResetButton current={mvc} defaults={DEFAULT_MVC} onChange={onChange} />
       </fieldset>
       <div className="st-results">
         {'error' in out ? <div className="st-error-card" role="alert"><h2>This design cannot be calculated</h2><p>{out.error}</p></div> : <MvcResults r={out.r} name={name} />}

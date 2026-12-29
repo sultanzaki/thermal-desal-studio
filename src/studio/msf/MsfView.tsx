@@ -1,6 +1,6 @@
 'use client';
 import { useMemo } from 'react';
-import { Banner, BalanceChips, Kpi, LineChart, Num, fmt as f } from '../ui.tsx';
+import { Banner, BalanceChips, Kpi, LineChart, Num, fmt as f, ResetButton, DiagramExport } from '../ui.tsx';
 import { exportMsfPdf } from './report.ts';
 import { DEFAULT_MSF, MsfError, solveMsf, type MsfInput, type MsfResult } from './model.ts';
 
@@ -64,7 +64,7 @@ export function MsfResults({ r, name }: { r: MsfResult; name: string }) {
       </div>
       <Banner warnings={r.warnings.length} balancePct={bal.energyPct} />
       {r.warnings.length > 0 && <ul className="st-warns" role="status">{r.warnings.map(w => <li key={w}>{w}</li>)}</ul>}
-      <section className="st-card"><h2>Flow diagram</h2><Diagram r={r} /></section>
+      <section className="st-card"><div className="st-card-head"><h2>Flow diagram</h2><DiagramExport name={name} /></div><Diagram r={r} /></section>
       <section className="st-card"><h2>Temperature profile</h2>
         <LineChart labels={labels} xLabel="Stage" every={Math.ceil(labels.length / 12)} series={[
           { name: 'Brine leaving stage', cls: 'l-tb', values: r.stages.map(s => s.tb) },
@@ -120,7 +120,7 @@ export default function MsfView({ msf, name, onChange, canEdit = true }: { msf: 
           <Num label="U, stage condensers" unit="kW/m²K" value={msf.uStage} optional onChange={v => set('uStage', v)} hint="Empty uses the literature correlation." />
           <Num label="U, brine heater" unit="kW/m²K" value={msf.uHeater} optional onChange={v => set('uHeater', v)} />
         </section>
-        <button type="button" className="st-btn" onClick={() => onChange({ ...DEFAULT_MSF })}>Reset to defaults</button>
+        <ResetButton current={msf} defaults={DEFAULT_MSF} onChange={onChange} />
       </fieldset>
       <div className="st-results">
         {'error' in out ? <div className="st-error-card" role="alert"><h2>This design cannot be calculated</h2><p>{out.error}</p></div> : <MsfResults r={out.r} name={name} />}

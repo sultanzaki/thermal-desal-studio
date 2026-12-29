@@ -1,7 +1,7 @@
 'use client';
 import { useMemo, type ReactNode } from 'react';
 import { exportMedPdf } from './report.ts';
-import { Banner, BalanceChips, Kpi, LineChart, Num, fmt } from '../ui.tsx';
+import { Banner, BalanceChips, Kpi, LineChart, Num, fmt, ResetButton, DiagramExport } from '../ui.tsx';
 import { DEFAULT_MED, MedError, solveMed, type FeedMode, type MedInput, type MedResult } from './model.ts';
 
 const f = fmt;
@@ -68,7 +68,7 @@ export function MedResults({ r, name, slots }: { r: MedResult; name: string; slo
       <Banner warnings={warns.length} balancePct={bal.energyPct} />
       {warns.length > 0 && <ul className="st-warns" role="status">{warns.map(w => <li key={w}>{w}</li>)}</ul>}
       {slots?.extra}
-      <section className="st-card"><h2>Flow diagram</h2><Diagram r={r} /></section>
+      <section className="st-card"><div className="st-card-head"><h2>Flow diagram</h2><DiagramExport name={name} /></div><Diagram r={r} /></section>
       <section className="st-card"><h2>Temperature profile</h2>
         <LineChart labels={r.effects.map(e => e.i)} xLabel="Effect" series={[
           { name: 'Heating vapor condenses', cls: 'l-tc', values: r.effects.map(e => e.tc) },
@@ -137,7 +137,7 @@ export default function MedView({ med, name, onChange, canEdit = true }: { med: 
     <div className="st-split">
       <fieldset className="st-inputs" disabled={!canEdit}>
         <MedFields med={med} set={set} />
-        <button type="button" className="st-btn" onClick={() => onChange({ ...DEFAULT_MED })}>Reset to defaults</button>
+        <ResetButton current={med} defaults={DEFAULT_MED} onChange={onChange} />
       </fieldset>
       <div className="st-results">
         {'error' in out ? <div className="st-error-card" role="alert"><h2>This design cannot be calculated</h2><p>{out.error}</p></div> : <MedResults r={out.r} name={name} />}

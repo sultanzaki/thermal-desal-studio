@@ -1,5 +1,5 @@
 'use client';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 /** Small pieces shared by the process workspaces. */
 export const fmt = (v: number, d = 1) => (Number.isFinite(v) ? v.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }) : '—');
 
@@ -99,4 +99,53 @@ export function BalanceChips({ mass, salt, energy, energyPct, basis }: { mass: n
       </div>
     </>
   );
+}
+
+/** Restores defaults but keeps the previous values for a few seconds, so a misclick costs nothing. */
+export function ResetButton<T>({ current, defaults, onChange }: { current: T; defaults: T; onChange: (v: T) => void }) {
+  const [undo, setUndo] = useState<T | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const reset = () => {
+    setUndo(current); onChange({ ...defaults });
+    clearTimeout(timer.current); timer.current = setTimeout(() => setUndo(null), 8000);
+  };
+  const restore = () => { if (undo) onChange(undo); setUndo(null); clearTimeout(timer.current); };
+  return (
+    <div className="st-reset">
+      <button type="button" className="st-btn" onClick={reset}>Reset to defaults</button>
+      {undo && <div className="st-undo" role="status"><span>Defaults restored</span><button type="button" onClick={restore}>Undo</button></div>}
+    </div>
+  );
+}
+
+const PAINT = ['fill', 'stroke', 'stroke-width', 'stroke-dasharray', 'stroke-linejoin', 'stroke-linecap', 'opacity', 'font-family', 'font-size', 'font-weight', 'text-anchor', 'letter-spacing'];
+
+/** Saves the flow diagram next to it as a PNG, with the page styles baked in so it looks the same. */
+export function DiagramExport({ name }: { name: string }) {
+  const [busy, setBusy] = useState(false);
+  async function run(e: React.MouseEvent<HTMLButtonElement>) {
+    const svg = e.currentTarget.closest('.st-card')?.querySelector('svg.st-svg, .st-diagram svg') as SVGSVGElement | null;
+    if (!svg) return;
+    setBusy(true);
+    try {
+      const vb = svg.viewBox.baseVal, w = vb.width || svg.clientWidth, h = vb.height || svg.clientHeight;
+      const clone = svg.cloneNode(true) as SVGSVGElement;
+      const src = [svg, ...svg.querySelectorAll('*')], dst = [clone, ...clone.querySelectorAll('*')];
+      src.forEach((el, i) => {
+        const cs = getComputedStyle(el), d = dst[i] as SVGElement;
+        for (const k of PAINT) d.style.setProperty(k, cs.getPropertyValue(k));
+        d.style.animation = 'none';
+      });
+      clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); clone.setAttribute('width', String(w)); clone.setAttribute('height', String(h));
+      const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(clone)], { type: 'image/svg+xml' }));
+      const img = new Image(); img.src = url; await img.decode();
+      const k = 2, pad = 16, c = document.createElement('canvas');
+      c.width = (w + pad * 2) * k; c.height = (h + pad * 2) * k;
+      const g = c.getContext('2d')!; g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.scale(k, k); g.drawImage(img, pad, pad, w, h);
+      URL.revokeObjectURL(url);
+      const a = document.createElement('a'); a.download = `${name.replace(/[^\w-]+/g, '_')}_flow_diagram.png`; a.href = c.toDataURL('image/png'); a.click();
+    } finally { setBusy(false); }
+  }
+  return <button type="button" className="st-btn st-card-act" onClick={run} disabled={busy} title="Download the diagram as an image">{busy ? 'Preparing…' : 'Save as PNG'}</button>;
 }

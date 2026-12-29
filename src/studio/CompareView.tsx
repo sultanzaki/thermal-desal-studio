@@ -3,7 +3,7 @@ import { useMemo } from 'react';
 import { DEFAULT_COMPARE, compareProcesses, validateCompare, type CompareInput, type CompareRow } from './compare.ts';
 import { exportComparePdf } from './compare-report.ts';
 import { PROCESSES, type ProcessKind, type StudioConfig } from './model.ts';
-import { Num, fmt } from './ui.tsx';
+import { Num, fmt, ResetButton } from './ui.tsx';
 
 const f = fmt;
 
@@ -40,7 +40,7 @@ export default function CompareView({ cfg, name, onChange, canEdit = true, onOpe
           <Num label="Electricity" unit="USD/MWh" value={c.elecPrice} onChange={v => set('elecPrice', v)} hint="Assumption, set to your site's value." />
           <Num label="Auxiliary electricity, thermal processes" unit="kWh/m³" value={c.auxElec} onChange={v => set('auxElec', v)} hint="Pumps and auxiliaries are not calculated by the models. Enter an allowance to compare fairly with MVC." />
         </section>
-        <button type="button" className="st-btn" onClick={() => onChange({ ...DEFAULT_COMPARE })}>Reset to defaults</button>
+        <ResetButton current={c} defaults={DEFAULT_COMPARE} onChange={onChange} />
       </fieldset>
       <div className="st-results">
         {'error' in out ? <div className="st-error-card" role="alert"><h2>The comparison cannot be calculated</h2><p>{out.error}</p></div> : (

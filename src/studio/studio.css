@@ -175,3 +175,9 @@
 .st-bar-link{font:inherit;font-weight:700;color:var(--navy);background:none;border:0;padding:2px 0;text-align:left;cursor:pointer;border-bottom:1px dashed transparent;transition:color .15s,border-color .15s}
 .st-bar-link:hover{color:var(--blue);border-bottom-color:var(--blue)}.st-bar-link:focus-visible{outline:2px solid var(--cyan);outline-offset:3px;border-radius:4px}
 .st-tabs button:focus-visible{outline:2px solid var(--cyan);outline-offset:-3px;border-radius:10px}
+.st-reset{display:grid;gap:8px}.st-undo{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 8px 8px 14px;border-radius:10px;background:var(--navy);color:#fff;font-size:13px;font-weight:600;animation:st-undo-in .22s cubic-bezier(.2,.7,.2,1) both;position:relative;overflow:hidden}
+.st-undo::after{content:"";position:absolute;left:0;bottom:0;height:2px;width:100%;background:var(--cyan);transform-origin:left;animation:st-countdown 8s linear forwards}
+.st-undo button{font:inherit;font-weight:700;color:#fff;background:rgba(255,255,255,.16);border:0;border-radius:8px;padding:5px 12px;cursor:pointer;transition:background-color .15s}.st-undo button:hover{background:rgba(255,255,255,.28)}.st-undo button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+@keyframes st-undo-in{from{opacity:0;transform:translateY(6px)}}@keyframes st-countdown{to{transform:scaleX(0)}}
+.st-card-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.st-card-head h2{margin:0}.st-card-act{height:30px;font-size:12.5px}
+@media (prefers-reduced-motion:reduce){.st-undo,.st-undo::after{animation:none}}
