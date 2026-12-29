@@ -84,6 +84,8 @@ const log = m => console.log('•', m);
   // Scale formation runs PHREEQC in the browser on request.
   await page.click('#scaling-run'); await page.waitForSelector('#scaling-verdict', { timeout: 30000 });
   assert.match(await page.locator('#scaling-verdict').innerText(), /Calcium sulfate/); log('scaling check runs PHREEQC');
+  await page.selectOption('#scaling-card select >> nth=0', 'custom'); await page.selectOption('#scaling-card select >> nth=1', 'degassed'); await page.click('#scaling-run');
+  await page.waitForSelector('#scaling-alkaline', { timeout: 30000 }); assert.match(await page.locator('#scaling-alkaline').innerText(), /Magnesium hydroxide/); log('own water analysis and degassed case run');
   const [dls] = await Promise.all([page.waitForEvent('download'), page.click('#med-pdf')]);
   assert.equal(fs.readFileSync(await dls.path()).subarray(0, 4).toString(), '%PDF'); fs.copyFileSync(await dls.path(), '/tmp/med-scaling.pdf'); log('MED PDF with scale formation downloads');
   // Reset can be undone; the diagram downloads as an image.
