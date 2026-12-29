@@ -9,6 +9,10 @@ Kartu "Scale formation (PHREEQC)" ada di tab MED, MSF, MVC dan MED-TVC. Jika pen
 3. Sistem karbonat tertutup pada 25 °C dengan pH dan alkalinitas umpan (default 8,1 dan 2,3 meq/kg, dapat diubah), alkalinitas ikut dikalikan faktor konsentrasi.
 4. Larutan dipanaskan ke suhu titik (`REACTION_TEMPERATURE`) dan PHREEQC memberi indeks kejenuhan SI = log₁₀(IAP/Ksp) untuk gypsum, anhydrite, calcite dan aragonite.
 
+## Peta suhu-salinitas
+
+Selain SI per titik, kartu menggambar batas kelarutan kalsium sulfat pada bidang suhu brine terhadap salinitas (grid 30 sampai 130 °C dan 30 sampai 120 g/kg, dihitung PHREEQC dengan alkalinitas dan pH yang sama). Merah: SI ≥ 0. Amber: SI antara −0,3 dan 0. Titik desain digambar di atasnya, dan kartu menghitung selisih suhu (pada salinitas titik terdekat) ke garis waspada dan ke garis jenuh. Tanda ">" berarti garis keluar dari grid di atas 130 °C, jadi angkanya batas bawah. Batas diinterpolasi linear antar-grid (10 °C dan 10 g/kg), jadi akurat sekitar beberapa derajat.
+
 ## Cara membaca
 
 - SI < 0: tidak jenuh, mineral tidak akan terbentuk. SI > 0: lewat jenuh, mineral dapat terbentuk.

@@ -24,7 +24,7 @@ export function Kpi({ label, value, unit, sub }: { label: string; value: string;
 export interface Series { name: string; cls: string; values: number[]; unit?: string; digits?: number }
 
 /** Line chart over a category axis (stage or effect number), with a hover read-out for every series. */
-function niceScale(min: number, max: number, count = 5) {
+export function niceScale(min: number, max: number, count = 5) {
   if (!(max > min)) { max = min + 1; }
   const raw = (max - min) / count, mag = 10 ** Math.floor(Math.log10(raw)), f = raw / mag;
   const step = (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * mag;

@@ -18,8 +18,8 @@ export interface ScaleRow extends ScalePoint { ionicStrength: number; pH: number
 
 const finite = (v: number, name: string) => { if (!Number.isFinite(v)) throw new Error(`${name} must be a number.`); return v; };
 
-export function validateScale(points: ScalePoint[], feed: ScaleFeed): void {
-  if (!points.length || points.length > 40) throw new Error('Between 1 and 40 points can be checked at once.');
+export function validateScale(points: ScalePoint[], feed: ScaleFeed, maxPoints = 40): void {
+  if (!points.length || points.length > maxPoints) throw new Error(`Between 1 and ${maxPoints} points can be checked at once.`);
   finite(feed.salinity, 'Feed salinity'); finite(feed.alkalinity, 'Alkalinity'); finite(feed.pH, 'pH');
   if (feed.salinity < 0.005 || feed.salinity > 0.08) throw new Error('Feed salinity must be between 5 and 80 g/kg.');
   if (feed.alkalinity <= 0 || feed.alkalinity > 10) throw new Error('Alkalinity must be above 0 and at most 10 meq/kg.');
@@ -31,8 +31,8 @@ export function validateScale(points: ScalePoint[], feed: ScaleFeed): void {
 }
 
 /** PHREEQC input. Every interpolated value is a validated finite number, never user text. */
-export function buildScaleInput(points: ScalePoint[], feed: ScaleFeed): string {
-  validateScale(points, feed);
+export function buildScaleInput(points: ScalePoint[], feed: ScaleFeed, maxPoints = 40): string {
+  validateScale(points, feed, maxPoints);
   const r = SEAWATER_REF, n = (v: number) => Number(v.toPrecision(7));
   return points.map((p, i) => {
     const k = p.salinity / r.salinity;           // ion proportions of seawater are kept, only the total changes
@@ -83,8 +83,8 @@ export function parseScaleRows(rows: Row[], points: ScalePoint[]): ScaleRow[] {
   });
 }
 
-export async function runScaling(points: ScalePoint[], feed: ScaleFeed, load: Loader): Promise<ScaleRow[]> {
-  const input = buildScaleInput(points, feed);
+export async function runScaling(points: ScalePoint[], feed: ScaleFeed, load: Loader, maxPoints = 40): Promise<ScaleRow[]> {
+  const input = buildScaleInput(points, feed, maxPoints);
   const phreeqc = await load();
   return parseScaleRows(phreeqc.run(input), points);
 }
@@ -105,4 +105,38 @@ export function caSO4Verdict(rows: ScaleRow[]): { status: ScaleStatus; si: numbe
   let best = { si: -Infinity, row: rows[0], phase: 'Anhydrite' as 'Gypsum' | 'Anhydrite' };
   for (const row of rows) for (const phase of ['Gypsum', 'Anhydrite'] as const) if (row.si[phase] > best.si) best = { si: row.si[phase], row, phase };
   return { ...best, status: best.si >= 0 ? 'risk' : best.si >= -0.3 ? 'watch' : 'ok' };
+}
+
+/** Calcium sulfate solubility boundary on the temperature-salinity plane: for each salinity, the lowest temperature at which
+ *  the worst of gypsum and anhydrite reaches SI = 0 (saturation) and SI = WATCH_SI (close to it). `null` = not reached up to the top of the grid. */
+export const WATCH_SI = -0.3;
+export const MAP_TEMPS = [30, 40, 50, 60, 70, 80, 90, 100, 110, 120, 130];
+export const MAP_SALINITIES = [0.03, 0.04, 0.05, 0.06, 0.07, 0.08, 0.09, 0.1, 0.11, 0.12];
+export interface BoundaryPoint { salinity: number; t0: number | null; tWatch: number | null }
+
+function firstCrossing(temps: number[], v: number[], level: number): number | null {
+  if (v[0] >= level) return temps[0];
+  for (let i = 1; i < temps.length; i++) if (v[i] >= level) return temps[i - 1] + (temps[i] - temps[i - 1]) * (level - v[i - 1]) / (v[i] - v[i - 1]);
+  return null;
+}
+
+export async function solubilityBoundary(feed: ScaleFeed, load: Loader, salinities = MAP_SALINITIES, temps = MAP_TEMPS): Promise<BoundaryPoint[]> {
+  const pts = salinities.flatMap(salinity => temps.map(tempC => ({ label: '', tempC, salinity })));
+  const rows = await runScaling(pts, feed, load, pts.length);
+  return salinities.map((salinity, i) => {
+    const v = rows.slice(i * temps.length, (i + 1) * temps.length).map(r => Math.max(r.si.Gypsum, r.si.Anhydrite));
+    return { salinity, t0: firstCrossing(temps, v, 0), tWatch: firstCrossing(temps, v, WATCH_SI) };
+  });
+}
+
+/** Boundary temperature at an arbitrary salinity, interpolated along the grid. `open` means the curve leaves the grid at the top
+ *  there, so the value is only a lower bound. null = salinity outside the grid. */
+export function boundaryAt(b: BoundaryPoint[], salinity: number, key: 't0' | 'tWatch'): { t: number; open: boolean } | null {
+  const top = MAP_TEMPS[MAP_TEMPS.length - 1];
+  for (let i = 1; i < b.length; i++) {
+    if (salinity > b[i].salinity) continue;
+    const a = b[i - 1][key], c = b[i][key];
+    return { t: (a ?? top) + ((c ?? top) - (a ?? top)) * (salinity - b[i - 1].salinity) / (b[i].salinity - b[i - 1].salinity), open: a === null || c === null };
+  }
+  return null;
 }

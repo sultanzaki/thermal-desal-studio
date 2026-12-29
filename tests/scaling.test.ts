@@ -49,3 +49,12 @@ test('reports include the scale formation section only when results exist', asyn
   assert.ok(withScale.includes('Scale formation (PHREEQC)') && withScale.includes('Effect 6'));
   assert.ok(!JSON.stringify(buildMedDocument(r, 'Plant')).includes('Scale formation'));
 });
+
+test('the solubility boundary moves to lower temperature as the brine gets saltier', async () => {
+  const { solubilityBoundary, boundaryAt } = await import('../src/studio/scaling.ts');
+  const b = await solubilityBoundary(feed, load);
+  const a = boundaryAt(b, 0.075, 't0')!, c = boundaryAt(b, 0.1, 't0')!;
+  assert.ok(a.t > c.t && c.t > 70 && a.t < 131, `${a.t} ${c.t}`);
+  assert.ok(boundaryAt(b, 0.075, 'tWatch')!.t < a.t);
+  assert.equal(boundaryAt(b, 0.2, 't0'), null);
+});

@@ -192,3 +192,11 @@
 .sw.l-p0,.sw.l-p1,.sw.l-p2,.sw.l-p3{background:var(--c)}
 .st-chart .ref0 line{stroke:#d64545;stroke-width:1.2;stroke-dasharray:5 4}.st-chart .ref0 text{font-size:10.5px;font-weight:600;fill:#d64545}
 .st-banner.warn svg{flex:none}
+.st-map{margin:14px 0 6px}.st-map svg{width:100%;height:auto;display:block}.st-map figcaption{font-size:12.5px;color:var(--muted);margin-top:6px}
+.st-map .grid{stroke:#e6edf5;stroke-width:1}.st-map .tick{font-size:11px;fill:#60717e}.st-map .axis{font-size:12px;font-weight:600;fill:#324a5e}
+.st-map .zone.risk{fill:rgba(214,69,69,.13)}.st-map .zone.watch{fill:rgba(240,170,40,.17)}
+.st-map .edge{fill:none;stroke-width:1.6}.st-map .edge.risk{stroke:#d64545}.st-map .edge.watch{stroke:#d79a1d;stroke-dasharray:5 4}
+.st-map .zlabel{font-size:10.5px;font-weight:600;fill:#a67200}.st-map .zlabel.risk{fill:#d64545}
+.st-map .path{fill:none;stroke:#0b2f55;stroke-width:1.6;stroke-opacity:.55}.st-map .pt{fill:#0b2f55;stroke:#fff;stroke-width:1.5;transition:r .15s}.st-map .pt:hover{r:6.5}.st-map .pt.worst{fill:#197fae}
+.st-map .plabel{font-size:11px;font-weight:600;fill:#0b2f55}
+.st-margins{margin:10px 0 4px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
