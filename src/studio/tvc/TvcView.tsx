@@ -1,7 +1,8 @@
 'use client';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { MedFields, MedResults } from '../med/MedView.tsx';
 import type { MedInput } from '../med/model.ts';
+import type { ScaleReport } from '../scaling-report.ts';
 import { ScalingCard } from '../ScalingCard.tsx';
 import { TvcSweep } from '../SweepViews.tsx';
 import { Kpi, Num, fmt, ResetButton } from '../ui.tsx';
@@ -30,6 +31,7 @@ function Ejector({ r }: { r: TvcResult }) {
 }
 
 export default function TvcView({ tvc, name, onChange, canEdit = true }: { tvc: TvcInput; name: string; onChange: (m: TvcInput) => void; canEdit?: boolean }) {
+  const [scale, setScale] = useState<ScaleReport | null>(null);
   const set = <K extends keyof TvcInput>(k: K, v: TvcInput[K]) => onChange({ ...tvc, [k]: v });
   const out = useMemo<{ r: TvcResult } | { error: string }>(() => {
     try { return { r: solveTvc(tvc) }; } catch (e) { if (e instanceof TvcError || e instanceof RangeError) return { error: e.message }; throw e; }
@@ -51,7 +53,7 @@ export default function TvcView({ tvc, name, onChange, canEdit = true }: { tvc: 
       <div className="st-results">
         {!r ? <div className="st-error-card" role="alert"><h2>This design cannot be calculated</h2><p>{(out as { error: string }).error}</p></div> : (
           <MedResults r={adjustedMed(r)} name={name} slots={{
-            actions: <div className="st-actions"><button type="button" className="st-btn" id="tvc-pdf" onClick={() => exportTvcPdf(r, name)}>Export PDF report</button></div>,
+            actions: <div className="st-actions"><button type="button" className="st-btn" id="tvc-pdf" onClick={() => exportTvcPdf(r, name, scale)}>Export PDF report</button></div>,
             kpis: (
               <div className="st-kpis">
                 <Kpi label="GOR" value={f(r.gor, 2)} sub={`${f(r.gorMed, 2)} without ejector`} />
@@ -61,7 +63,7 @@ export default function TvcView({ tvc, name, onChange, canEdit = true }: { tvc: 
                 <Kpi label="Heat transfer area" value={f(r.totalArea / 1000, 2)} unit="×10³ m²" sub={`${f(r.specificArea, 2)} m² per m³/day`} />
                 <Kpi label="Cooling seawater" value={f(r.condenser.cooling * 3.6, 0)} unit="t/h" sub={`feed ${f(r.med.feed * 3.6, 0)} t/h`} />
               </div>),
-            warnings: r.warnings, extra: <Ejector r={r} />, after: <><ScalingCard points={r.med.effects.map(e => ({ label: `Effect ${e.i}`, tempC: e.tb, salinity: e.salinity }))} labels={r.med.effects.map(e => e.i)} xLabel="Effect" feedS={r.input.feedS} /><TvcSweep c={r.input} /></>,
+            warnings: r.warnings, extra: <Ejector r={r} />, after: <><ScalingCard points={r.med.effects.map(e => ({ label: `Effect ${e.i}`, tempC: e.tb, salinity: e.salinity }))} labels={r.med.effects.map(e => e.i)} xLabel="Effect" feedS={r.input.feedS} onResult={setScale} /><TvcSweep c={r.input} /></>,
           }} />
         )}
       </div>

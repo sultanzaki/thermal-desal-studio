@@ -1,6 +1,6 @@
 # Pengerakan (scale formation)
 
-Kartu "Scale formation (PHREEQC)" ada di tab MED, MSF, MVC dan MED-TVC. Perhitungan berjalan di browser saat tombol **Check scaling** ditekan, memakai PHREEQC (WebAssembly) dan database `phreeqc.dat`. File WASM (1,5 MB) hanya diunduh saat tombol ditekan.
+Kartu "Scale formation (PHREEQC)" ada di tab MED, MSF, MVC dan MED-TVC. Jika pengecekan sudah dijalankan untuk desain yang sedang tampil, hasilnya ikut masuk ke laporan PDF (bagian "Scale formation"); jika desain berubah sesudahnya, bagian itu tidak disertakan sampai dihitung ulang. Perhitungan berjalan di browser saat tombol **Check scaling** ditekan, memakai PHREEQC (WebAssembly) dan database `phreeqc.dat`. File WASM (1,5 MB) hanya diunduh saat tombol ditekan.
 
 ## Metode
 

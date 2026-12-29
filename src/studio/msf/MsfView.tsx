@@ -1,5 +1,6 @@
 'use client';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
+import type { ScaleReport } from '../scaling-report.ts';
 import { ScalingCard } from '../ScalingCard.tsx';
 import { MsfSweep } from '../SweepViews.tsx';
 import { Banner, BalanceChips, Kpi, LineChart, Num, fmt as f, ResetButton, DiagramExport } from '../ui.tsx';
@@ -51,11 +52,12 @@ function Diagram({ r }: { r: MsfResult }) {
 }
 
 export function MsfResults({ r, name }: { r: MsfResult; name: string }) {
+  const [scale, setScale] = useState<ScaleReport | null>(null);
   const bal = r.balance;
   const labels = r.stages.map(s => s.i);
   return (
     <>
-      <div className="st-actions"><button type="button" className="st-btn" id="msf-pdf" onClick={() => exportMsfPdf(r, name)}>Export PDF report</button></div>
+      <div className="st-actions"><button type="button" className="st-btn" id="msf-pdf" onClick={() => exportMsfPdf(r, name, scale)}>Export PDF report</button></div>
       <div className="st-kpis">
         <Kpi label="GOR" value={f(r.gor, 2)} sub={`PR ${f(r.performanceRatio, 2)}`} />
         <Kpi label="Steam" value={f(r.steam * 3.6, 1)} unit="t/h" sub={`${f(r.heater.duty / 1000, 1)} MW`} />
@@ -82,7 +84,7 @@ export function MsfResults({ r, name }: { r: MsfResult; name: string }) {
           </tbody></table></div>
       </section>
       <section className="st-card"><h2>Plant balance</h2><BalanceChips {...bal} basis="steam and cooling seawater in; condensate, distillate, blowdown and rejected seawater out" /></section>
-      <ScalingCard points={[{ label: 'Top', tempC: r.input.tbt, salinity: r.recycleS }, ...r.stages.map(s => ({ label: `Stage ${s.i}`, tempC: s.tb, salinity: s.salinity }))]} labels={['Top', ...r.stages.map(s => s.i)]} xLabel="Stage" feedS={r.input.feedS} />
+      <ScalingCard points={[{ label: 'Top', tempC: r.input.tbt, salinity: r.recycleS }, ...r.stages.map(s => ({ label: `Stage ${s.i}`, tempC: s.tb, salinity: s.salinity }))]} labels={['Top', ...r.stages.map(s => s.i)]} xLabel="Stage" feedS={r.input.feedS} onResult={setScale} />
       <MsfSweep c={r.input} />
     </>
   );

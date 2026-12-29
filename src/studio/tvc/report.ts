@@ -1,3 +1,4 @@
+import { scalingBlocks, type ScaleReport } from '../scaling-report.ts';
 /** PDF report for a MED-TVC design: the MED report with an ejector section and the thermocompressor headline results. */
 import { buildMedDocument } from '../med/report.ts';
 import { downloadPdf, f, h, kv, MUTED } from '../report-kit.ts';
@@ -9,7 +10,7 @@ export function adjustedMed(r: TvcResult) {
     totalArea: r.totalArea, gor: r.gor, performanceRatio: r.performanceRatio, specificEnergy: r.specificEnergy };
 }
 
-export function buildTvcDocument(r: TvcResult, name: string, date = new Date()): Record<string, unknown> {
+export function buildTvcDocument(r: TvcResult, name: string, date = new Date(), scaling?: ScaleReport | null): Record<string, unknown> {
   const c = r.input, e = r.ejector;
   const results: [string, string][] = [
     ['GOR (distillate per motive steam)', f(r.gor, 2)], ['GOR of the same plant without ejector', f(r.gorMed, 2)], ['Performance ratio', f(r.performanceRatio, 2)],
@@ -29,7 +30,7 @@ export function buildTvcDocument(r: TvcResult, name: string, date = new Date()):
     blocks: [h('Thermocompressor'), kv(ejector),
       { text: `Final condenser after the ejector: ${f(r.condenser.vapor, 2)} kg/s of vapor, ${f(r.condenser.duty, 0)} kW, ${f(r.condenser.area, 0)} m².`, color: MUTED, margin: [0, 6, 0, 0] }],
     basis: 'Thermocompressor: one-dimensional ejector with constant-pressure mixing and efficiencies for nozzle, mixing and diffuser; steam properties from IAPWS-IF97. The ejector entrains vapor from the last effect and its discharge is the heating steam of effect 1. ',
-  });
+  }, scaling);
 }
 
-export const exportTvcPdf = (r: TvcResult, name: string) => downloadPdf(buildTvcDocument(r, name), 'MED-TVC_Report', name);
+export const exportTvcPdf = (r: TvcResult, name: string, scaling?: ScaleReport | null) => downloadPdf(buildTvcDocument(r, name, new Date(), scaling), 'MED-TVC_Report', name);

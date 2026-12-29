@@ -1,10 +1,11 @@
 'use client';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { DEFAULT_SCALE_FEED, MINERALS, browserLoader, caSO4Verdict, runScaling, type ScaleFeed, type ScalePoint, type ScaleRow } from './scaling.ts';
+import type { ScaleReport } from './scaling-report.ts';
 import { AlertIcon, CheckIcon, LineChart, Num, fmt } from './ui.tsx';
 
 /** Scale-forming minerals along the brine path, computed with PHREEQC on request. */
-export function ScalingCard({ points, feedS, xLabel = 'Point', labels }: { points: ScalePoint[]; feedS: number; xLabel?: string; labels?: (string | number)[] }) {
+export function ScalingCard({ points, feedS, xLabel = 'Point', labels, onResult }: { points: ScalePoint[]; feedS: number; xLabel?: string; labels?: (string | number)[]; onResult?: (r: ScaleReport | null) => void }) {
   const [alk, setAlk] = useState<number>(DEFAULT_SCALE_FEED.alkalinity);
   const [pH, setPH] = useState<number>(DEFAULT_SCALE_FEED.pH);
   const [state, setState] = useState<{ key: string; rows?: ScaleRow[]; error?: string } | null>(null);
@@ -12,6 +13,11 @@ export function ScalingCard({ points, feedS, xLabel = 'Point', labels }: { point
   const feed: ScaleFeed = useMemo(() => ({ salinity: feedS, alkalinity: alk, pH }), [feedS, alk, pH]);
   const key = useMemo(() => JSON.stringify([points.map(p => [p.tempC.toFixed(2), p.salinity.toFixed(5)]), feed]), [points, feed]);
   const stale = state !== null && state.key !== key;
+
+  const names = labels ?? points.map(p => p.label);
+  const fresh = state?.rows && !stale ? state.rows : null;
+  // The report gets the numbers only while they belong to the design on screen.
+  useEffect(() => { onResult?.(fresh ? { rows: fresh, feed, xLabel } : null); }, [fresh, feed, xLabel]); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function run() {
     setBusy(true);
@@ -21,7 +27,6 @@ export function ScalingCard({ points, feedS, xLabel = 'Point', labels }: { point
   }
   const rows = state?.rows;
   const v = rows && caSO4Verdict(rows);
-  const names = labels ?? points.map(p => p.label);
   return (
     <section className="st-card" id="scaling-card">
       <div className="st-card-head"><h2>Scale formation (PHREEQC)</h2>

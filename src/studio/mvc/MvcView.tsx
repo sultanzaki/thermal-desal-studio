@@ -1,5 +1,6 @@
 'use client';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
+import type { ScaleReport } from '../scaling-report.ts';
 import { ScalingCard } from '../ScalingCard.tsx';
 import { MvcSweep } from '../SweepViews.tsx';
 import { Banner, BalanceChips, Kpi, Num, fmt, ResetButton, DiagramExport } from '../ui.tsx';
@@ -49,10 +50,11 @@ function Diagram({ r }: { r: MvcResult }) {
 }
 
 export function MvcResults({ r, name }: { r: MvcResult; name: string }) {
+  const [scale, setScale] = useState<ScaleReport | null>(null);
   const b = r.balance;
   return (
     <>
-      <div className="st-actions"><button type="button" className="st-btn" id="mvc-pdf" onClick={() => exportMvcPdf(r, name)}>Export PDF report</button></div>
+      <div className="st-actions"><button type="button" className="st-btn" id="mvc-pdf" onClick={() => exportMvcPdf(r, name, scale)}>Export PDF report</button></div>
       <div className="st-kpis">
         <Kpi label="Specific energy" value={f(r.specificEnergy, 2)} unit="kWh/m³" sub="electric" />
         <Kpi label="Electric power" value={f(r.electricPower, 0)} unit="kW" sub={`shaft ${f(r.shaftPower, 0)} kW`} />
@@ -80,7 +82,7 @@ export function MvcResults({ r, name }: { r: MvcResult; name: string }) {
         </tbody></table></div>
       </section>
       <section className="st-card"><h2>Plant balance</h2><BalanceChips {...b} basis="feed and shaft work in; distillate and blowdown out" /></section>
-      <ScalingCard points={[{ label: 'Evaporator', tempC: r.input.brineT, salinity: r.input.blowdownS }]} xLabel="Evaporator" feedS={r.input.feedS} />
+      <ScalingCard points={[{ label: 'Evaporator', tempC: r.input.brineT, salinity: r.input.blowdownS }]} xLabel="Evaporator" feedS={r.input.feedS} onResult={setScale} />
       <MvcSweep c={r.input} />
     </>
   );

@@ -1,6 +1,7 @@
 'use client';
-import { useMemo, type ReactNode } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { exportMedPdf } from './report.ts';
+import type { ScaleReport } from '../scaling-report.ts';
 import { ScalingCard } from '../ScalingCard.tsx';
 import { MedSweep } from '../SweepViews.tsx';
 import { Banner, BalanceChips, Kpi, LineChart, Num, fmt, ResetButton, DiagramExport } from '../ui.tsx';
@@ -54,11 +55,12 @@ export interface ResultSlots { actions: ReactNode; kpis: ReactNode; warnings: st
 
 /** `slots` lets MED-TVC replace the headline cards and add its ejector section while reusing the rest. */
 export function MedResults({ r, name, slots }: { r: MedResult; name: string; slots?: ResultSlots }) {
+  const [scale, setScale] = useState<ScaleReport | null>(null);
   const bal = r.balance;
   const warns = slots?.warnings ?? r.warnings;
   return (
     <>
-      {slots ? slots.actions : <div className="st-actions"><button type="button" className="st-btn" id="med-pdf" onClick={() => exportMedPdf(r, name)}>Export PDF report</button></div>}
+      {slots ? slots.actions : <div className="st-actions"><button type="button" className="st-btn" id="med-pdf" onClick={() => exportMedPdf(r, name, scale)}>Export PDF report</button></div>}
       {slots ? slots.kpis : <div className="st-kpis">
         <Kpi label="GOR" value={f(r.gor, 2)} sub={`PR ${f(r.performanceRatio, 2)}`} />
         <Kpi label="Steam" value={f(r.steam * 3.6, 1)} unit="t/h" sub={`${f(r.steamDuty / 1000, 2)} MW`} />
@@ -86,7 +88,7 @@ export function MedResults({ r, name, slots }: { r: MedResult; name: string; slo
           </tbody></table></div>
       </section>
       {!slots && <section className="st-card"><h2>Plant balance</h2><BalanceChips {...bal} basis="steam and cooling water in; condensate, distillate, blowdown and rejected water out" /></section>}
-      {slots ? slots.after : <><ScalingCard points={r.effects.map(e => ({ label: `Effect ${e.i}`, tempC: e.tb, salinity: e.salinity }))} labels={r.effects.map(e => e.i)} xLabel="Effect" feedS={r.input.feedS} /><MedSweep c={r.input} /></>}
+      {slots ? slots.after : <><ScalingCard points={r.effects.map(e => ({ label: `Effect ${e.i}`, tempC: e.tb, salinity: e.salinity }))} labels={r.effects.map(e => e.i)} xLabel="Effect" feedS={r.input.feedS} onResult={setScale} /><MedSweep c={r.input} /></>}
     </>
   );
 }

@@ -1,9 +1,10 @@
+import { scalingBlocks, type ScaleReport } from '../scaling-report.ts';
 /** PDF report for an MVC design. */
 import { BRAND } from '../../lib/brand.ts';
 import { MUTED, WARN, downloadPdf, f, frame, h, kv } from '../report-kit.ts';
 import type { MvcResult } from './model.ts';
 
-export function buildMvcDocument(r: MvcResult, name: string, date = new Date()): Record<string, unknown> {
+export function buildMvcDocument(r: MvcResult, name: string, date = new Date(), scaling?: ScaleReport | null): Record<string, unknown> {
   const c = r.input;
   const inputs: [string, string][] = [
     ['Distillate capacity', `${f(c.capacity, 0)} m³/day`], ['Brine boiling temperature', `${f(c.brineT)} °C`], ['Compressor temperature lift', `${f(c.lift)} K`],
@@ -33,9 +34,10 @@ export function buildMvcDocument(r: MvcResult, name: string, date = new Date()):
     ]),
     h('Plant balance'),
     { text: `Mass ${r.balance.mass.toExponential(1)} kg/s · salt ${r.balance.salt.toExponential(1)} kg/s · energy ${r.balance.energy.toExponential(1)} kW (${r.balance.energyPct.toExponential(1)} % of shaft power).`, color: MUTED },
+    ...scalingBlocks(scaling),
     h('Basis of the model'),
     { text: 'Single-effect evaporator with one compressor stage and one counter-current pre-heater. Vapor is pure water at the brine temperature minus the boiling point elevation (Sharqawy et al. 2010); compression is isentropic with a lumped efficiency using IAPWS-IF97 steam properties; evaporator U from El-Dessouky and Ettouney (2002). No non-condensable gases, venting, pumps, heat loss or compressor map.', color: MUTED },
   ]);
 }
 
-export const exportMvcPdf = (r: MvcResult, name: string) => downloadPdf(buildMvcDocument(r, name), 'MVC_Report', name);
+export const exportMvcPdf = (r: MvcResult, name: string, scaling?: ScaleReport | null) => downloadPdf(buildMvcDocument(r, name, new Date(), scaling), 'MVC_Report', name);

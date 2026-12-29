@@ -39,3 +39,13 @@ test('the input rejects values that are not plain numbers', () => {
   assert.throws(() => buildScaleInput([pt(60, 0.04)], { ...feed, pH: 12 }));
   assert.throws(() => buildScaleInput([], feed));
 });
+
+test('reports include the scale formation section only when results exist', async () => {
+  const { solveMed, DEFAULT_MED } = await import('../src/studio/med/model.ts');
+  const { buildMedDocument } = await import('../src/studio/med/report.ts');
+  const r = solveMed(DEFAULT_MED);
+  const rows = await runScaling(r.effects.map(e => ({ label: `Effect ${e.i}`, tempC: e.tb, salinity: e.salinity })), { salinity: DEFAULT_MED.feedS, ...DEFAULT_SCALE_FEED }, load);
+  const withScale = JSON.stringify(buildMedDocument(r, 'Plant', new Date(), undefined, { rows, feed: { salinity: DEFAULT_MED.feedS, ...DEFAULT_SCALE_FEED }, xLabel: 'Effect' }));
+  assert.ok(withScale.includes('Scale formation (PHREEQC)') && withScale.includes('Effect 6'));
+  assert.ok(!JSON.stringify(buildMedDocument(r, 'Plant')).includes('Scale formation'));
+});

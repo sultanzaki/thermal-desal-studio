@@ -1,9 +1,10 @@
+import { scalingBlocks, type ScaleReport } from '../scaling-report.ts';
 /** PDF report for an MSF design. */
 import { BRAND } from '../../lib/brand.ts';
 import { LAYOUT, MUTED, WARN, downloadPdf, f, frame, h, kv, td, th } from '../report-kit.ts';
 import type { MsfResult } from './model.ts';
 
-export function buildMsfDocument(r: MsfResult, name: string, date = new Date()): Record<string, unknown> {
+export function buildMsfDocument(r: MsfResult, name: string, date = new Date(), scaling?: ScaleReport | null): Record<string, unknown> {
   const c = r.input;
   const inputs: [string, string][] = [
     ['Distillate capacity', `${f(c.capacity, 0)} m³/day`], ['Stages (recovery + reject)', `${c.stages} (${c.recoveryStages} + ${c.stages - c.recoveryStages})`],
@@ -39,9 +40,10 @@ export function buildMsfDocument(r: MsfResult, name: string, date = new Date()):
     h('Stages'), stages,
     h('Plant balance'),
     { text: `Mass ${r.balance.mass.toExponential(1)} kg/s · salt ${r.balance.salt.toExponential(1)} kg/s · energy ${r.balance.energy.toExponential(1)} kW (${r.balance.energyPct.toExponential(1)} % of heat input).`, color: MUTED },
+    ...scalingBlocks(scaling),
     h('Basis of the model'),
     { text: 'Brine-recirculation MSF with equal brine temperature steps; per-stage flash with boiling point elevation and non-equilibrium allowance (El-Dessouky and Ettouney, 2002); distillate flash boxes; seawater properties after Sharqawy et al. (2010) and Nayar et al. (2016); steam properties from IAPWS-IF97. No once-through arrangement, non-condensable gases, venting or pumping power.', color: MUTED },
   ]);
 }
 
-export const exportMsfPdf = (r: MsfResult, name: string) => downloadPdf(buildMsfDocument(r, name), 'MSF_Report', name);
+export const exportMsfPdf = (r: MsfResult, name: string, scaling?: ScaleReport | null) => downloadPdf(buildMsfDocument(r, name, new Date(), scaling), 'MSF_Report', name);

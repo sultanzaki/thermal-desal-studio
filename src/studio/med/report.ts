@@ -1,3 +1,4 @@
+import { scalingBlocks, type ScaleReport } from '../scaling-report.ts';
 /** PDF report for a MED design (A4 landscape). Pure document builder plus an on-demand pdfmake loader. */
 import { BRAND } from '../../lib/brand.ts';
 import { LAYOUT, MUTED, WARN, downloadPdf, f, frame, h, kv, td, th } from '../report-kit.ts';
@@ -6,7 +7,7 @@ import type { MedResult } from './model.ts';
 /** Optional additions used by the MED-TVC report: the same effects table with an ejector section and different headline results. */
 export interface MedReportExtras { title: string; inputs: [string, string][]; results: [string, string][]; blocks: unknown[]; basis: string; warnings: string[] }
 
-export function buildMedDocument(r: MedResult, name: string, date = new Date(), x?: MedReportExtras): Record<string, unknown> {
+export function buildMedDocument(r: MedResult, name: string, date = new Date(), x?: MedReportExtras, scaling?: ScaleReport | null): Record<string, unknown> {
   const c = r.input;
   const inputs: [string, string][] = [
     ['Distillate capacity', `${f(c.capacity, 0)} m³/day`], ['Effects', String(c.effects)],
@@ -44,9 +45,10 @@ export function buildMedDocument(r: MedResult, name: string, date = new Date(), 
       h('Effects'), effects,
       h('Plant balance'),
       { text: `Mass ${r.balance.mass.toExponential(1)} kg/s · salt ${r.balance.salt.toExponential(1)} kg/s · energy ${r.balance.energy.toExponential(1)} kW (${r.balance.energyPct.toExponential(1)} % of heat input).`, color: MUTED },
+      ...scalingBlocks(scaling),
       h('Basis of the model'),
       { text: (x?.basis ?? '') + 'Fixed temperature profile with equal vapor steps; salt, mass and energy balance per effect; distillate flash boxes; seawater properties after Sharqawy et al. (2010) and Nayar et al. (2016); steam properties from IAPWS-IF97; heat transfer coefficients after El-Dessouky and Ettouney (2002) unless set by the user. No feed pre-heaters, non-condensable gases, entrainment or pumping power.', color: MUTED },
   ]);
 }
 
-export const exportMedPdf = (r: MedResult, name: string) => downloadPdf(buildMedDocument(r, name), 'MED_Report', name);
+export const exportMedPdf = (r: MedResult, name: string, scaling?: ScaleReport | null) => downloadPdf(buildMedDocument(r, name, new Date(), undefined, scaling), 'MED_Report', name);
