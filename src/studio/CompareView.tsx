@@ -2,20 +2,20 @@
 import { useMemo } from 'react';
 import { DEFAULT_COMPARE, compareProcesses, validateCompare, type CompareInput, type CompareRow } from './compare.ts';
 import { exportComparePdf } from './compare-report.ts';
-import { PROCESSES, type StudioConfig } from './model.ts';
+import { PROCESSES, type ProcessKind, type StudioConfig } from './model.ts';
 import { Num, fmt } from './ui.tsx';
 
 const f = fmt;
 
 /** Horizontal bars, one per process, scaled to the largest value. */
-function Bars({ rows, pick, unit, d = 1 }: { rows: CompareRow[]; pick: (r: CompareRow) => number | null; unit: string; d?: number }) {
+function Bars({ rows, pick, unit, d = 1, onOpen }: { rows: CompareRow[]; pick: (r: CompareRow) => number | null; unit: string; d?: number; onOpen?: (k: ProcessKind) => void }) {
   const vals = rows.map(r => (r.ok ? pick(r) : null));
   const max = Math.max(...vals.map(v => v ?? 0), 1e-9);
   const best = Math.min(...vals.filter((v): v is number => v !== null));
   return (
     <div className="st-bars">
       {rows.map((r, i) => (
-        <div key={r.process} className={`st-bar ${vals[i] !== null && vals[i] === best ? 'best' : ''}`}><span>{PROCESSES[r.process].label}</span>
+        <div key={r.process} className={`st-bar ${vals[i] !== null && vals[i] === best ? 'best' : ''}`}>{onOpen ? <button type="button" className="st-bar-link" title={`Open ${PROCESSES[r.process].long}`} onClick={() => onOpen(r.process)}>{PROCESSES[r.process].label}</button> : <span>{PROCESSES[r.process].label}</span>}
           <div>{vals[i] === null ? <em>{r.ok ? 'n/a' : 'not calculated'}</em> : <i style={{ width: `${Math.max(2, (vals[i]! / max) * 100)}%` }} />}</div>
           <b>{vals[i] === null ? '' : `${f(vals[i]!, d)} ${unit}`}{vals[i] !== null && vals[i] === best && <em className="st-best">lowest</em>}</b></div>
       ))}
@@ -23,7 +23,7 @@ function Bars({ rows, pick, unit, d = 1 }: { rows: CompareRow[]; pick: (r: Compa
   );
 }
 
-export default function CompareView({ cfg, name, onChange, canEdit = true }: { cfg: StudioConfig; name: string; onChange: (c: CompareInput) => void; canEdit?: boolean }) {
+export default function CompareView({ cfg, name, onChange, canEdit = true, onOpen }: { cfg: StudioConfig; name: string; onChange: (c: CompareInput) => void; canEdit?: boolean; onOpen?: (k: ProcessKind) => void }) {
   const c = cfg.compare;
   const out = useMemo<{ rows: CompareRow[] } | { error: string }>(() => {
     try { validateCompare(c); return { rows: compareProcesses(cfg, c) }; } catch (e) { return { error: (e as Error).message }; }
@@ -54,8 +54,8 @@ export default function CompareView({ cfg, name, onChange, canEdit = true }: { c
                   : <tr key={r.process}><td><b>{PROCESSES[r.process].label}</b></td><td colSpan={6} className="st-cell-err">{r.error}</td></tr>)}</tbody></table></div>
               <p className="st-note">Each process uses its own saved inputs; only the capacity is common. Energy cost covers heat and compressor electricity at the prices entered. It excludes capital, chemicals, labour and pumping (unless entered), so this ranks energy, not the full cost of water.</p>
             </section>
-            <section className="st-card"><h2>Energy cost</h2><Bars rows={out.rows} pick={r => r.energyCost} unit="USD/m³" d={2} /></section>
-            <section className="st-card"><h2>Heat transfer area</h2><Bars rows={out.rows} pick={r => r.specificArea} unit="m²/(m³/day)" d={2} /></section>
+            <section className="st-card"><h2>Energy cost</h2><Bars rows={out.rows} pick={r => r.energyCost} unit="USD/m³" d={2} onOpen={onOpen} /></section>
+            <section className="st-card"><h2>Heat transfer area</h2><Bars rows={out.rows} pick={r => r.specificArea} unit="m²/(m³/day)" d={2} onOpen={onOpen} /></section>
           </>
         )}
       </div>

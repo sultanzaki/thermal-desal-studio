@@ -72,7 +72,20 @@ const log = m => console.log('•', m);
   assert.equal(await page.locator('.st-table tbody tr').count() >= 4, true); log('comparison shows all processes');
   const [dl5] = await Promise.all([page.waitForEvent('download'), page.click('#cmp-pdf')]);
   assert.equal(fs.readFileSync(await dl5.path()).subarray(0, 4).toString(), '%PDF'); assert.match(dl5.suggestedFilename(), /^Comparison_Plant_A_\d{8}\.pdf$/); log('comparison PDF downloads');
+  // Compare rows open the matching process.
+  await page.click('.st-bar-link:has-text("MSF")'); await page.waitForSelector('.st-tabs button[aria-selected=true]:has-text("MSF")'); log('comparison row opens its process');
+  // Arrow keys move between tabs, Alt+number jumps, Ctrl+S saves.
+  await page.focus('.st-tabs button[aria-selected=true]'); await page.keyboard.press('ArrowRight');
+  await page.waitForSelector('.st-tabs button[aria-selected=true]:has-text("MVC")');
+  await page.keyboard.press('Alt+1'); await page.waitForSelector('.st-tabs button[aria-selected=true]:has-text("MED")'); log('tabs work from the keyboard');
+  await page.reload(); await page.waitForSelector('.st-tabs button[aria-selected=true]:has-text("MED")');
+  await page.click('.st-tabs button:has-text("MSF")'); await page.reload(); await page.waitForSelector('.st-tabs button[aria-selected=true]:has-text("MSF")'); log('last tab is remembered');
   await page.click('.st-tabs button:has-text("MED")');
+  await page.fill('.st-field:has-text("Number of effects") input', '7');
+  await page.keyboard.press('Control+s');
+  await page.waitForFunction(() => /saved/i.test(document.querySelector('[data-testid=save-status]').textContent)); log('Ctrl+S saves');
+  await page.fill('.st-field:has-text("Number of effects") input', '6'); await page.keyboard.press('Control+s');
+  await page.waitForFunction(() => /saved/i.test(document.querySelector('[data-testid=save-status]').textContent));
 
   await page.goto(BASE + '/projects');
   await page.waitForSelector('.proj:has-text("Plant A")');

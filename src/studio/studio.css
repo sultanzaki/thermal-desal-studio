@@ -172,3 +172,6 @@
 .st-diagram g[class*=node]{transition:transform .2s}
 .st-card{animation:st-in .3s ease both}
 @media (prefers-reduced-motion:reduce){.st-chart svg path{animation:none!important;stroke-dasharray:none!important;stroke-dashoffset:0!important}.st-bar i,.st-banner,.st-banner svg,.st-state::before{animation:none!important}.st-kpi:hover,.st-btn:hover{transform:none}}
+.st-bar-link{font:inherit;font-weight:700;color:var(--navy);background:none;border:0;padding:2px 0;text-align:left;cursor:pointer;border-bottom:1px dashed transparent;transition:color .15s,border-color .15s}
+.st-bar-link:hover{color:var(--blue);border-bottom-color:var(--blue)}.st-bar-link:focus-visible{outline:2px solid var(--cyan);outline-offset:3px;border-radius:4px}
+.st-tabs button:focus-visible{outline:2px solid var(--cyan);outline-offset:-3px;border-radius:10px}

@@ -27,6 +27,12 @@ export default function ProjectList({ initial, meId }: { initial: ProjectItem[];
   const [fresh, setFresh] = useState<string | null>(null);
   const [leaving, setLeaving] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
+  // "/" jumps to search, the usual shortcut in list views.
+  useEffect(() => {
+    const on = (e: KeyboardEvent) => { const t = e.target as HTMLElement; if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(t.tagName) && !t.isContentEditable) { e.preventDefault(); searchRef.current?.focus(); } };
+    window.addEventListener('keydown', on); return () => window.removeEventListener('keydown', on);
+  }, []);
 
   const shown = useMemo(() => {
     const list = items.filter(p => p.name.toLowerCase().includes(query.trim().toLowerCase()));
@@ -105,7 +111,7 @@ export default function ProjectList({ initial, meId }: { initial: ProjectItem[];
 
       {items.length > 0 && (
         <div className="toolbar">
-          <label className="search"><span className="sr-only">Search projects</span><IconSearch /><input type="search" placeholder="Search by name" value={query} onChange={e => setQuery(e.target.value)} /></label>
+          <label className="search"><span className="sr-only">Search projects</span><IconSearch /><input ref={searchRef} type="search" placeholder="Search by name  ( / )" value={query} onChange={e => setQuery(e.target.value)} /></label>
           <label className="sort">Sort by <select value={sort} onChange={e => setSort(e.target.value as 'recent' | 'name')}><option value="recent">Last edited</option><option value="name">Name</option></select></label>
         </div>
       )}
