@@ -1,5 +1,6 @@
 'use client';
 import { useMemo } from 'react';
+import { ScalingCard } from '../ScalingCard.tsx';
 import { MvcSweep } from '../SweepViews.tsx';
 import { Banner, BalanceChips, Kpi, Num, fmt, ResetButton, DiagramExport } from '../ui.tsx';
 import { DEFAULT_MVC, MvcError, solveMvc, type MvcInput, type MvcResult } from './model.ts';
@@ -79,6 +80,7 @@ export function MvcResults({ r, name }: { r: MvcResult; name: string }) {
         </tbody></table></div>
       </section>
       <section className="st-card"><h2>Plant balance</h2><BalanceChips {...b} basis="feed and shaft work in; distillate and blowdown out" /></section>
+      <ScalingCard points={[{ label: 'Evaporator', tempC: r.input.brineT, salinity: r.input.blowdownS }]} xLabel="Evaporator" feedS={r.input.feedS} />
       <MvcSweep c={r.input} />
     </>
   );

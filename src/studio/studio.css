@@ -190,3 +190,5 @@
 .st-chart path.l-p0,.st-chart path.l-p1,.st-chart path.l-p2,.st-chart path.l-p3{stroke:var(--c)}
 .st-chart circle.l-p0,.st-chart circle.l-p1,.st-chart circle.l-p2,.st-chart circle.l-p3{fill:var(--c)}
 .sw.l-p0,.sw.l-p1,.sw.l-p2,.sw.l-p3{background:var(--c)}
+.st-chart .ref0 line{stroke:#d64545;stroke-width:1.2;stroke-dasharray:5 4}.st-chart .ref0 text{font-size:10.5px;font-weight:600;fill:#d64545}
+.st-banner.warn svg{flex:none}

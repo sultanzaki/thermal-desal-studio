@@ -35,7 +35,7 @@ function niceScale(min: number, max: number, count = 5) {
 
 /** Line chart over a category axis (stage, effect, capacity...), with a hover read-out for every series.
  *  `mark` rings the current design point; `zero` starts the axis at zero (for quantities, not temperatures). */
-export function LineChart({ labels, series, xLabel, unit = '°C', every = 1, mark, zero = false, digits = 1, xs, compact = false }: { labels: (string | number)[]; series: Series[]; xLabel: string; unit?: string; every?: number; mark?: number; zero?: boolean; digits?: number; xs?: number[]; compact?: boolean }) {
+export function LineChart({ labels, series, xLabel, unit = '°C', every = 1, mark, zero = false, digits = 1, xs, compact = false, ref0 = false }: { labels: (string | number)[]; series: Series[]; xLabel: string; unit?: string; every?: number; mark?: number; zero?: boolean; digits?: number; xs?: number[]; compact?: boolean; ref0?: boolean }) {
   const W = compact ? 540 : 760, H = compact ? 280 : 270, L = 54, R = 16, T = 14, B = 38, n = labels.length;
   const [hover, setHover] = useState<number | null>(null);
   const all = series.flatMap(s => s.values);
@@ -60,6 +60,7 @@ export function LineChart({ labels, series, xLabel, unit = '°C', every = 1, mar
           {(() => { let last = -1e9; return labels.map((l, i) => { const show = xs ? x(i) - last >= 58 : i % every === 0 || i === n - 1; if (show) last = x(i); return show && <text key={i} x={x(i)} y={H - 18} textAnchor="middle">{l}</text>; }); })()}
           <text x={(L + W - R) / 2} y={H - 2} textAnchor="middle" className="axis">{xLabel}</text>
           <text x={12} y={(T + H - B) / 2} transform={`rotate(-90 12 ${(T + H - B) / 2})`} textAnchor="middle" className="axis">{unit}</text>
+          {ref0 && lo < 0 && hi > 0 && <g className="ref0"><line x1={L} x2={W - R} y1={y(0)} y2={y(0)} /><text x={W - R - 4} y={y(0) - 5} textAnchor="end">saturation (SI = 0)</text></g>}
           {mark !== undefined && mark >= 0 && <g className="mark"><line x1={x(mark)} x2={x(mark)} y1={T} y2={H - B} /><text x={x(mark)} y={T + 10} textAnchor={mark > n * 0.8 ? 'end' : 'start'} dx={mark > n * 0.8 ? -6 : 6}>current design</text></g>}
           {series.map(s => <path key={s.name} className={s.cls} pathLength={1} d={line(s.values)} />)}
           {n <= 18 && series.map(s => s.values.map((v, i) => <circle key={s.name + i} cx={x(i)} cy={y(v)} r={hover === i || mark === i ? 5 : 3.2} className={s.cls} />))}

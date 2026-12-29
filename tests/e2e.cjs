@@ -81,6 +81,9 @@ const log = m => console.log('•', m);
   await page.reload(); await page.waitForSelector('.st-tabs button[aria-selected=true]:has-text("MED")');
   await page.click('.st-tabs button:has-text("MSF")'); await page.reload(); await page.waitForSelector('.st-tabs button[aria-selected=true]:has-text("MSF")'); log('last tab is remembered');
   await page.click('.st-tabs button:has-text("MED")');
+  // Scale formation runs PHREEQC in the browser on request.
+  await page.click('#scaling-run'); await page.waitForSelector('#scaling-verdict', { timeout: 30000 });
+  assert.match(await page.locator('#scaling-verdict').innerText(), /Calcium sulfate/); log('scaling check runs PHREEQC');
   // Reset can be undone; the diagram downloads as an image.
   await page.fill('.st-field:has-text("Number of effects") input', '4'); await page.click('button:has-text("Reset to defaults")');
   assert.equal(await page.inputValue('.st-field:has-text("Number of effects") input'), '6');

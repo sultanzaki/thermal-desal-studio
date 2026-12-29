@@ -1,5 +1,6 @@
 'use client';
 import { useMemo } from 'react';
+import { ScalingCard } from '../ScalingCard.tsx';
 import { MsfSweep } from '../SweepViews.tsx';
 import { Banner, BalanceChips, Kpi, LineChart, Num, fmt as f, ResetButton, DiagramExport } from '../ui.tsx';
 import { exportMsfPdf } from './report.ts';
@@ -81,6 +82,7 @@ export function MsfResults({ r, name }: { r: MsfResult; name: string }) {
           </tbody></table></div>
       </section>
       <section className="st-card"><h2>Plant balance</h2><BalanceChips {...bal} basis="steam and cooling seawater in; condensate, distillate, blowdown and rejected seawater out" /></section>
+      <ScalingCard points={[{ label: 'Top', tempC: r.input.tbt, salinity: r.recycleS }, ...r.stages.map(s => ({ label: `Stage ${s.i}`, tempC: s.tb, salinity: s.salinity }))]} labels={['Top', ...r.stages.map(s => s.i)]} xLabel="Stage" feedS={r.input.feedS} />
       <MsfSweep c={r.input} />
     </>
   );

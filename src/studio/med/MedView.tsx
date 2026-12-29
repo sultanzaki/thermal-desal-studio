@@ -1,6 +1,7 @@
 'use client';
 import { useMemo, type ReactNode } from 'react';
 import { exportMedPdf } from './report.ts';
+import { ScalingCard } from '../ScalingCard.tsx';
 import { MedSweep } from '../SweepViews.tsx';
 import { Banner, BalanceChips, Kpi, LineChart, Num, fmt, ResetButton, DiagramExport } from '../ui.tsx';
 import { DEFAULT_MED, MedError, solveMed, type FeedMode, type MedInput, type MedResult } from './model.ts';
@@ -85,7 +86,7 @@ export function MedResults({ r, name, slots }: { r: MedResult; name: string; slo
           </tbody></table></div>
       </section>
       {!slots && <section className="st-card"><h2>Plant balance</h2><BalanceChips {...bal} basis="steam and cooling water in; condensate, distillate, blowdown and rejected water out" /></section>}
-      {slots ? slots.after : <MedSweep c={r.input} />}
+      {slots ? slots.after : <><ScalingCard points={r.effects.map(e => ({ label: `Effect ${e.i}`, tempC: e.tb, salinity: e.salinity }))} labels={r.effects.map(e => e.i)} xLabel="Effect" feedS={r.input.feedS} /><MedSweep c={r.input} /></>}
     </>
   );
 }

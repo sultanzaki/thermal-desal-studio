@@ -2,6 +2,7 @@
 import { useMemo } from 'react';
 import { MedFields, MedResults } from '../med/MedView.tsx';
 import type { MedInput } from '../med/model.ts';
+import { ScalingCard } from '../ScalingCard.tsx';
 import { TvcSweep } from '../SweepViews.tsx';
 import { Kpi, Num, fmt, ResetButton } from '../ui.tsx';
 import { DEFAULT_TVC, TvcError, solveTvc, type TvcInput, type TvcResult } from './model.ts';
@@ -60,7 +61,7 @@ export default function TvcView({ tvc, name, onChange, canEdit = true }: { tvc: 
                 <Kpi label="Heat transfer area" value={f(r.totalArea / 1000, 2)} unit="×10³ m²" sub={`${f(r.specificArea, 2)} m² per m³/day`} />
                 <Kpi label="Cooling seawater" value={f(r.condenser.cooling * 3.6, 0)} unit="t/h" sub={`feed ${f(r.med.feed * 3.6, 0)} t/h`} />
               </div>),
-            warnings: r.warnings, extra: <Ejector r={r} />, after: <TvcSweep c={r.input} />,
+            warnings: r.warnings, extra: <Ejector r={r} />, after: <><ScalingCard points={r.med.effects.map(e => ({ label: `Effect ${e.i}`, tempC: e.tb, salinity: e.salinity }))} labels={r.med.effects.map(e => e.i)} xLabel="Effect" feedS={r.input.feedS} /><TvcSweep c={r.input} /></>,
           }} />
         )}
       </div>
