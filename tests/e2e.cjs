@@ -56,8 +56,18 @@ const log = m => console.log('•', m);
   await page.locator('.st-field:has-text("Heat recovery stages") input').fill('19');
   await page.waitForSelector('.st-error-card'); log('impossible MSF design explains itself');
   await page.locator('.st-field:has-text("Heat recovery stages") input').fill('17'); await page.waitForSelector('.st-kpi');
-  // The vapour compression processes are visible but not yet available.
-  await page.click('.st-tabs button:has-text("MVC")'); await page.waitForSelector('text=added in a later phase'); log('MVC placeholder shown');
+  // MVC and MED-TVC calculate and download their reports; impossible designs explain themselves.
+  await page.click('.st-tabs button:has-text("MVC")'); await page.waitForSelector('#mvc-pdf');
+  assert.ok(/specific energy/i.test(await page.locator('.st-kpis').innerText())); log('MVC design calculates');
+  const [dl3] = await Promise.all([page.waitForEvent('download'), page.click('#mvc-pdf')]);
+  assert.equal(fs.readFileSync(await dl3.path()).subarray(0, 4).toString(), '%PDF'); assert.match(dl3.suggestedFilename(), /^MVC_Report_Plant_A_\d{8}\.pdf$/); log('MVC PDF downloads');
+  await page.locator('.st-field:has-text("Compressor temperature lift") input').fill('1.2');
+  await page.waitForSelector('.st-error-card'); log('impossible MVC design explains itself');
+  await page.locator('.st-field:has-text("Compressor temperature lift") input').fill('5.5'); await page.waitForSelector('.st-kpi');
+  await page.click('.st-tabs button:has-text("TVC")'); await page.waitForSelector('#tvc-pdf');
+  assert.ok(/entrainment ratio/i.test(await page.locator('.st-kpis').innerText())); log('MED-TVC design calculates');
+  const [dl4] = await Promise.all([page.waitForEvent('download'), page.click('#tvc-pdf')]);
+  assert.equal(fs.readFileSync(await dl4.path()).subarray(0, 4).toString(), '%PDF'); assert.match(dl4.suggestedFilename(), /^MED-TVC_Report_Plant_A_\d{8}\.pdf$/); log('MED-TVC PDF downloads');
   await page.click('.st-tabs button:has-text("MED")');
 
   await page.goto(BASE + '/projects');

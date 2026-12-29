@@ -102,3 +102,43 @@ test('performance: NEA is in the textbook range (0.1–1 K) for typical stages',
   const n = th.nonEquilibriumAllowance(2.5, 60);
   assert.ok(n > 0.1 && n < 1, String(n));
 });
+
+test('steam: superheated enthalpy, entropy and volume match IAPWS-IF97 region 2', () => {
+  const ref = JSON.parse(readFileSync(new URL('./fixtures/thermo-reference.json', import.meta.url), 'utf8')) as { superheated: { t: number; p: number; h: number; s: number; v: number }[]; compression: { t1: number; p2: number; h1: number; h2s: number; t2s: number }[]; satliquid: { t: number; h: number; s: number }[] };
+  for (const r of ref.superheated) {
+    const x = th.steamAt(r.t, r.p);
+    near(x.h, r.h, 1e-6, `h(${r.t},${r.p})`); near(x.s, r.s, 1e-6, `s(${r.t},${r.p})`); near(x.v, r.v, 1e-6, `v(${r.t},${r.p})`);
+  }
+  for (const r of ref.satliquid) { const f = th.satLiquid(r.t); near(f.h, r.h, 1e-4, `hf(${r.t})`); near(f.s, r.s, 1e-4, `sf(${r.t})`); }
+  for (const r of ref.compression) {
+    const c = th.isentropicCompression(r.t1, r.p2);
+    near(c.inlet.h, r.h1, 1e-5, 'h1'); near(c.outlet.h, r.h2s, 1e-5, `h2s(${r.t1}->${r.p2})`); assert.ok(Math.abs(c.outlet.t - r.t2s) < 0.05);
+  }
+  assert.throws(() => th.isentropicCompression(60, 10), RangeError);
+});
+test('steam: inverse functions and wet states are consistent', () => {
+  const x = th.steamAt(120, 60);
+  assert.ok(Math.abs(th.steamTemperatureFromH(x.h, 60) - 120) < 1e-6);
+  const g = th.satVapor(60), f = th.satLiquid(60);
+  assert.ok(Math.abs(th.entropyFromHP(g.h, g.p) - g.s) < 1e-6);
+  const half = th.entropyFromHP((g.h + f.h) / 2, g.p);
+  assert.ok(half > f.s && half < g.s);
+  assert.ok(Math.abs(th.enthalpyFromSP(half, g.p) - (g.h + f.h) / 2) < 1e-6);
+});
+
+test('ejector: energy and momentum bookkeeping, plausible entrainment, and trends', () => {
+  const base = { pMotive: 800, pSuction: 20, pDischarge: 40 };
+  const r = th.solveEjector(base);
+  assert.ok(r.entrainmentRatio > 0.3 && r.entrainmentRatio < 2.5, String(r.entrainmentRatio));
+  assert.equal(r.compressionRatio, 2); assert.equal(r.expansionRatio, 40);
+  // discharge enthalpy is the mass-weighted stagnation enthalpy of the two inlet streams
+  const hm = th.satVapor(th.satTemperature(800)).h, he = th.satVapor(th.satTemperature(20)).h;
+  assert.ok(Math.abs(r.dischargeH - (hm + r.entrainmentRatio * he) / (1 + r.entrainmentRatio)) < 1e-9);
+  assert.ok(r.superheat >= 0 && r.quality <= 1);
+  assert.ok(th.solveEjector({ ...base, pMotive: 1200 }).entrainmentRatio > r.entrainmentRatio, 'more motive pressure entrains more');
+  assert.ok(th.solveEjector({ ...base, pDischarge: 30 }).entrainmentRatio > r.entrainmentRatio, 'less compression entrains more');
+  assert.ok(th.solveEjector({ ...base, etaDiffuser: 0.7 }).entrainmentRatio < r.entrainmentRatio);
+  assert.throws(() => th.solveEjector({ pMotive: 800, pSuction: 5, pDischarge: 600 }), th.EjectorError);
+  assert.throws(() => th.solveEjector({ ...base, pDischarge: 10 }), th.EjectorError);
+  assert.throws(() => th.solveEjector({ ...base, etaNozzle: 1.5 }), th.EjectorError);
+});

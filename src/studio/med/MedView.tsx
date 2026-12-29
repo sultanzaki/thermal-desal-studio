@@ -1,5 +1,5 @@
 'use client';
-import { useMemo } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import { exportMedPdf } from './report.ts';
 import { Kpi, Num, fmt } from '../ui.tsx';
 import { DEFAULT_MED, MedError, solveMed, type FeedMode, type MedInput, type MedResult } from './model.ts';
@@ -73,20 +73,25 @@ function Diagram({ r }: { r: MedResult }) {
   );
 }
 
-export function MedResults({ r, name }: { r: MedResult; name: string }) {
+export interface ResultSlots { actions: ReactNode; kpis: ReactNode; warnings: string[]; extra: ReactNode }
+
+/** `slots` lets MED-TVC replace the headline cards and add its ejector section while reusing the rest. */
+export function MedResults({ r, name, slots }: { r: MedResult; name: string; slots?: ResultSlots }) {
   const bal = r.balance;
+  const warns = slots?.warnings ?? r.warnings;
   return (
     <>
-      <div className="st-actions"><button type="button" className="st-btn" id="med-pdf" onClick={() => exportMedPdf(r, name)}>Export PDF report</button></div>
-      <div className="st-kpis">
+      {slots ? slots.actions : <div className="st-actions"><button type="button" className="st-btn" id="med-pdf" onClick={() => exportMedPdf(r, name)}>Export PDF report</button></div>}
+      {slots ? slots.kpis : <div className="st-kpis">
         <Kpi label="GOR" value={f(r.gor, 2)} sub={`PR ${f(r.performanceRatio, 2)}`} />
         <Kpi label="Steam" value={f(r.steam * 3.6, 1)} unit="t/h" sub={`${f(r.steamDuty / 1000, 2)} MW`} />
         <Kpi label="Specific energy" value={f(r.specificEnergy, 1)} unit="kWh/m³" />
         <Kpi label="Heat transfer area" value={f(r.totalArea / 1000, 2)} unit="×10³ m²" sub={`${f(r.specificArea, 2)} m² per m³/day`} />
         <Kpi label="Seawater feed" value={f(r.feed * 3.6, 0)} unit="t/h" sub={`Recovery ${f(r.recovery * 100, 0)} %`} />
         <Kpi label="Cooling seawater" value={f(r.cooling * 3.6, 0)} unit="t/h" sub={`reject ${f(r.coolingReject * 3.6, 0)} t/h`} />
-      </div>
-      {r.warnings.length > 0 && <ul className="st-warns" role="status">{r.warnings.map(w => <li key={w}>{w}</li>)}</ul>}
+      </div>}
+      {warns.length > 0 && <ul className="st-warns" role="status">{warns.map(w => <li key={w}>{w}</li>)}</ul>}
+      {slots?.extra}
       <section className="st-card"><h2>Flow diagram</h2><Diagram r={r} /></section>
       <section className="st-card"><h2>Temperature profile</h2><Profile r={r} /></section>
       <section className="st-card"><h2>Effects</h2>
@@ -96,28 +101,24 @@ export function MedResults({ r, name }: { r: MedResult; name: string }) {
             <tr className="tot"><td colSpan={9}>Final condenser, {f(r.condenser.tc)} °C, LMTD {f(r.condenser.lmtd, 2)} K</td><td /><td>{f(r.condenser.duty, 0)}</td><td>{f(r.condenser.u, 2)}</td><td>{f(r.condenser.area, 0)}</td></tr>
           </tbody></table></div>
       </section>
-      <section className="st-card"><h2>Plant balance</h2>
+      {!slots && <section className="st-card"><h2>Plant balance</h2>
         <p className="st-note">Whole plant, including steam, cooling water, distillate and blowdown. A correct model closes to rounding error.</p>
         <div className="st-table"><table><tbody>
           <tr><td>Mass</td><td>{bal.mass.toExponential(1)} kg/s</td></tr>
           <tr><td>Salt</td><td>{bal.salt.toExponential(1)} kg/s</td></tr>
           <tr><td>Energy</td><td>{bal.energy.toExponential(1)} kW ({bal.energyPct.toExponential(1)} % of heat input)</td></tr>
         </tbody></table></div>
-      </section>
+      </section>}
     </>
   );
 }
 
-export default function MedView({ med, name, onChange, canEdit = true }: { med: MedInput; name: string; onChange: (m: MedInput) => void; canEdit?: boolean }) {
-  const set = <K extends keyof MedInput>(k: K, v: MedInput[K]) => onChange({ ...med, [k]: v });
-  const out = useMemo<{ r: MedResult } | { error: string }>(() => {
-    try { return { r: solveMed(med) }; } catch (e) { if (e instanceof MedError || e instanceof RangeError) return { error: e.message }; throw e; }
-  }, [med]);
+/** The MED input cards, shared with MED-TVC (which adds the ejector on top of the same plant). */
+export function MedFields<T extends MedInput>({ med, set }: { med: T; set: <K extends keyof MedInput>(k: K, v: MedInput[K]) => void }) {
   const n = (k: keyof MedInput, label: string, unit: string, extra: { scale?: number; hint?: string; step?: string } = {}) =>
     <Num label={label} unit={unit} value={med[k] as number} onChange={v => set(k, v as never)} {...extra} />;
   return (
-    <div className="st-split">
-      <fieldset className="st-inputs" disabled={!canEdit}>
+    <>
         <section className="st-card">
           <h2>Plant</h2>
           {n('capacity', 'Distillate capacity', 'm³/day')}
@@ -148,6 +149,19 @@ export default function MedView({ med, name, onChange, canEdit = true }: { med: 
           <Num label="U, effects" unit="kW/m²K" value={med.uEffect} optional onChange={v => set('uEffect', v)} hint="Empty uses the El-Dessouky and Ettouney correlation." />
           <Num label="U, final condenser" unit="kW/m²K" value={med.uCondenser} optional onChange={v => set('uCondenser', v)} />
         </section>
+    </>
+  );
+}
+
+export default function MedView({ med, name, onChange, canEdit = true }: { med: MedInput; name: string; onChange: (m: MedInput) => void; canEdit?: boolean }) {
+  const set = <K extends keyof MedInput>(k: K, v: MedInput[K]) => onChange({ ...med, [k]: v });
+  const out = useMemo<{ r: MedResult } | { error: string }>(() => {
+    try { return { r: solveMed(med) }; } catch (e) { if (e instanceof MedError || e instanceof RangeError) return { error: e.message }; throw e; }
+  }, [med]);
+  return (
+    <div className="st-split">
+      <fieldset className="st-inputs" disabled={!canEdit}>
+        <MedFields med={med} set={set} />
         <button type="button" className="st-btn" onClick={() => onChange({ ...DEFAULT_MED })}>Reset to defaults</button>
       </fieldset>
       <div className="st-results">

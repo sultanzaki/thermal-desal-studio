@@ -19,9 +19,8 @@ Engine, UI, dan report PDF ada untuk brine recirculation. Rincian dan keterbatas
 - Model stage flash berurutan (once-through / brine recirculation), brine heater, heat rejection.
 - Batas desain: top brine temperature, flash range per stage, rasio sirkulasi.
 
-## Fase 4: MVC dan TVC
-- MVC: kompresor, preheater, evaporator tunggal atau multi-efek; daya kompresor.
-- TVC: ejector (entrainment ratio, kompresi) dengan uap penggerak; gabungan dengan MED.
+## Fase 4: MVC dan TVC: selesai (versi pertama)
+Properti uap panas lanjut IF97, ejektor, MVC satu efek dan MED-TVC, dengan UI dan report. Rincian dan keterbatasan: [MVC_TVC_BASIS.md](MVC_TVC_BASIS.md). Sisa: MVC multi-efek, perilaku off-design ejektor, desuperheater, pembandingan dengan data plant.
 
 ## Fase 5: pembanding dan validasi
 - Pembandingan skenario lintas proses (GOR, energi, biaya per m³).

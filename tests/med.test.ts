@@ -52,7 +52,8 @@ test('MED: parallel feed gives more GOR than forward feed without pre-heaters, a
 });
 test('MED: warnings flag scale risks and uneven design', () => {
   assert.ok(run({ tbt: 72, steamT: 75 }).warnings.some(w => /70 °C/.test(w)));
-  assert.ok(run({ feedMode: 'parallel' }).warnings.some(w => /blowdown limit/.test(w)));
+  assert.ok(run({ feedMode: 'parallel', blowdownS: 0.07 }).warnings.some(w => /g\/kg limit/.test(w)));
+  assert.ok(!run().warnings.some(w => /g\/kg limit/.test(w)), 'the default design stays inside the limit');
   assert.ok(run({ feedMode: 'forward' }).warnings.some(w => /areas differ/.test(w)));
 });
 test('MED: a fixed U scales area inversely', () => {

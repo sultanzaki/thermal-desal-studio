@@ -10,7 +10,7 @@ from scipy.optimize import brentq
 
 warnings.simplefilter('ignore')
 K = 273.15
-out = {'steam': [], 'seawater': [], 'bpe': []}
+out = {'steam': [], 'seawater': [], 'bpe': [], 'superheated': [], 'compression': [], 'satliquid': []}
 
 for t in [10, 25, 40, 60, 80, 100, 110, 120]:
     f = IAPWS97(T=t + K, x=0); g = IAPWS97(T=t + K, x=1)
@@ -43,6 +43,16 @@ for t in [30, 50, 70]:
     for s in [0.035, 0.07, 0.12]:
         try: out['bpe'].append({'t': t, 's': s, 'bpe': bpe(t, s)})
         except Exception as e: print('bpe fail', t, s, e)
+
+for t, p in [(60, 12), (80, 30), (90, 50), (100, 101.325), (120, 100), (150, 200), (200, 500)]:
+    st = IAPWS97(T=t + K, P=p / 1000)
+    out['superheated'].append({'t': t, 'p': p, 'h': st.h, 's': st.s, 'v': st.v})
+for t in [60, 100, 120, 150, 170, 200]:
+    a = IAPWS97(T=t + K, x=0)
+    out['satliquid'].append({'t': t, 'h': a.h, 's': a.s})
+for t1, p2 in [(50, 25), (60, 40), (70, 60), (40, 20)]:
+    a = IAPWS97(T=t1 + K, x=1); b = IAPWS97(P=p2 / 1000, s=a.s)
+    out['compression'].append({'t1': t1, 'p2': p2, 'h1': a.h, 'h2s': b.h, 't2s': b.T - K})
 
 json.dump(out, open('tests/fixtures/thermo-reference.json', 'w'), indent=1)
 print(json.dumps(out['bpe']))

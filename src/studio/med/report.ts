@@ -3,7 +3,10 @@ import { BRAND } from '../../lib/brand.ts';
 import { LAYOUT, MUTED, WARN, downloadPdf, f, frame, h, kv, td, th } from '../report-kit.ts';
 import type { MedResult } from './model.ts';
 
-export function buildMedDocument(r: MedResult, name: string, date = new Date()): Record<string, unknown> {
+/** Optional additions used by the MED-TVC report: the same effects table with an ejector section and different headline results. */
+export interface MedReportExtras { title: string; inputs: [string, string][]; results: [string, string][]; blocks: unknown[]; basis: string; warnings: string[] }
+
+export function buildMedDocument(r: MedResult, name: string, date = new Date(), x?: MedReportExtras): Record<string, unknown> {
   const c = r.input;
   const inputs: [string, string][] = [
     ['Distillate capacity', `${f(c.capacity, 0)} m³/day`], ['Effects', String(c.effects)],
@@ -13,7 +16,7 @@ export function buildMedDocument(r: MedResult, name: string, date = new Date()):
     ['Seawater salinity', `${f(c.feedS * 1000)} g/kg`], ['Blowdown salinity limit', `${f(c.blowdownS * 1000)} g/kg`],
     ['U, effects', c.uEffect === undefined ? 'correlation' : `${f(c.uEffect, 2)} kW/m²K`], ['U, final condenser', c.uCondenser === undefined ? 'correlation' : `${f(c.uCondenser, 2)} kW/m²K`],
   ];
-  const results: [string, string][] = [
+  const results: [string, string][] = x?.results ?? [
     ['GOR', f(r.gor, 2)], ['Performance ratio', f(r.performanceRatio, 2)], ['Heating steam', `${f(r.steam, 2)} kg/s (${f(r.steam * 3.6)} t/h)`],
     ['Heat input', `${f(r.steamDuty / 1000, 2)} MW`], ['Specific thermal energy', `${f(r.specificEnergy)} kWh/m³`],
     ['Seawater feed', `${f(r.feed, 1)} kg/s`], ['Recovery', `${f(r.recovery * 100, 1)} %`], ['Cooling seawater', `${f(r.cooling, 0)} kg/s`],
@@ -28,18 +31,21 @@ export function buildMedDocument(r: MedResult, name: string, date = new Date()):
     },
     layout: LAYOUT, fontSize: 8,
   };
-  return frame(BRAND, 'MED design report', name, [
-      { text: name || 'MED design', style: 'title' },
+  inputs.push(...(x?.inputs ?? []));
+  const warnings = x?.warnings ?? r.warnings;
+  return frame(BRAND, x?.title ?? 'MED design report', name, [
+      { text: name || (x?.title ?? 'MED design'), style: 'title' },
       { text: `${date.toISOString().slice(0, 10)} · ${f(c.capacity, 0)} m³/day · ${c.effects} effects · ${c.feedMode === 'parallel' ? 'parallel' : 'forward'} feed`, color: MUTED, margin: [0, 2, 0, 0] },
-      ...(r.warnings.length ? [h('Warnings'), { ul: r.warnings, color: WARN }] : []),
+      ...(warnings.length ? [h('Warnings'), { ul: warnings, color: WARN }] : []),
       h('Basis and results'),
       { columns: [{ stack: [{ text: 'Inputs', bold: true, margin: [0, 0, 0, 4] }, kv(inputs)], width: '*' }, { stack: [{ text: 'Results', bold: true, margin: [0, 0, 0, 4] }, kv(results)], width: '*' }], columnGap: 24 },
       { text: '', pageBreak: 'after' },
+      ...(x?.blocks ?? []),
       h('Effects'), effects,
       h('Plant balance'),
       { text: `Mass ${r.balance.mass.toExponential(1)} kg/s · salt ${r.balance.salt.toExponential(1)} kg/s · energy ${r.balance.energy.toExponential(1)} kW (${r.balance.energyPct.toExponential(1)} % of heat input).`, color: MUTED },
       h('Basis of the model'),
-      { text: 'Fixed temperature profile with equal vapor steps; salt, mass and energy balance per effect; distillate flash boxes; seawater properties after Sharqawy et al. (2010) and Nayar et al. (2016); steam properties from IAPWS-IF97; heat transfer coefficients after El-Dessouky and Ettouney (2002) unless set by the user. No feed pre-heaters, non-condensable gases, entrainment or pumping power.', color: MUTED },
+      { text: (x?.basis ?? '') + 'Fixed temperature profile with equal vapor steps; salt, mass and energy balance per effect; distillate flash boxes; seawater properties after Sharqawy et al. (2010) and Nayar et al. (2016); steam properties from IAPWS-IF97; heat transfer coefficients after El-Dessouky and Ettouney (2002) unless set by the user. No feed pre-heaters, non-condensable gases, entrainment or pumping power.', color: MUTED },
   ]);
 }
 

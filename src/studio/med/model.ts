@@ -45,7 +45,7 @@ export interface MedInput {
 
 export const DEFAULT_MED: MedInput = {
   capacity: 5000, effects: 6, feedMode: 'parallel', steamT: 66, tbt: 63, lastVaporT: 40, seawaterT: 28, coolingOutT: 35,
-  feedS: 0.04, blowdownS: 0.07, lineLoss: 0.4,
+  feedS: 0.04, blowdownS: 0.065, lineLoss: 0.4,
 };
 
 export interface EffectResult {
@@ -242,7 +242,7 @@ export function solveMed(c: MedInput): MedResult {
   const warnings: string[] = [];
   if (c.tbt > 70) warnings.push(`Top brine temperature ${c.tbt} °C is above 70 °C: calcium carbonate and magnesium hydroxide scale is likely without an antiscalant or acid dosing.`);
   const maxS = Math.max(...run.effects.map(e => e.salinity));
-  if (maxS > c.blowdownS * 1.02) warnings.push(`Brine in an effect reaches ${(maxS * 1000).toFixed(0)} g/kg, above the ${(c.blowdownS * 1000).toFixed(0)} g/kg blowdown limit. With parallel feed the hot first effect concentrates most; consider forward feed or a larger feed.`);
+  if (maxS > Math.max(c.blowdownS, 0.07) * 1.02) warnings.push(`Brine in an effect reaches ${(maxS * 1000).toFixed(0)} g/kg, above the ${(Math.max(c.blowdownS, 0.07) * 1000).toFixed(0)} g/kg limit. With parallel feed the hot first effect concentrates most; lower the blowdown salinity, or use forward feed.`);
   if (c.blowdownS > 0.07) warnings.push(`Blowdown salinity ${(c.blowdownS * 1000).toFixed(0)} g/kg is above 70 g/kg: calcium sulphate scale is likely.`);
   const minDt = Math.min(...run.effects.map(e => e.dt));
   if (minDt < 1.5) warnings.push(`The smallest driving force is ${minDt.toFixed(2)} K. Effects need very large area below about 1.5 K.`);

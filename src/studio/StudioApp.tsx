@@ -3,8 +3,12 @@ import { useImperativeHandle, useRef, useState, type ReactNode, type Ref } from 
 import { PROCESSES, PROCESS_KINDS, normalizeConfig, validateConfig, type ProcessKind, type ProjectPayload, type StudioConfig } from './model.ts';
 import MedView from './med/MedView.tsx';
 import MsfView from './msf/MsfView.tsx';
+import MvcView from './mvc/MvcView.tsx';
+import TvcView from './tvc/TvcView.tsx';
 import type { MedInput } from './med/model.ts';
 import type { MsfInput } from './msf/model.ts';
+import type { MvcInput } from './mvc/model.ts';
+import type { TvcInput } from './tvc/model.ts';
 import './studio.css';
 
 export interface StudioHandle { /** Validated copy of the current document; throws a user-facing message when invalid. */ getPayload(): ProjectPayload }
@@ -49,7 +53,9 @@ export default function StudioApp({ project, onChange, onSave, headerExtra, menu
           ? <MedView med={c.med} name={c.name} canEdit={!readOnly} onChange={(m: MedInput) => patch({ med: m })} />
           : c.process === 'msf'
             ? <MsfView msf={c.msf} name={c.name} canEdit={!readOnly} onChange={(m: MsfInput) => patch({ msf: m })} />
-            : <section className="st-card muted"><h2>{PROCESSES[c.process].label}</h2><p>The {PROCESSES[c.process].long.toLowerCase()} model is added in a later phase.</p></section>}
+            : c.process === 'mvc'
+              ? <MvcView mvc={c.mvc} name={c.name} canEdit={!readOnly} onChange={(m: MvcInput) => patch({ mvc: m })} />
+              : <TvcView tvc={c.tvc} name={c.name} canEdit={!readOnly} onChange={(m: TvcInput) => patch({ tvc: m })} />}
       </main>
     </div>
   );
