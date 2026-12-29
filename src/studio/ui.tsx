@@ -6,14 +6,94 @@ export const fmt = (v: number, d = 1) => (Number.isFinite(v) ? v.toLocaleString(
 export function Num({ label, unit, value, onChange, step = 'any', scale = 1, hint, optional }: { label: string; unit: string; value: number | undefined; onChange: (v: number | undefined) => void; step?: string; scale?: number; hint?: string; optional?: boolean }) {
   const shown = value === undefined ? '' : Number((value * scale).toPrecision(8));
   return (
-    <label className="st-field">{label}
-      <span>
+    <label className="st-field">
+      <span className="lbl">{label}{hint && <b className="st-i" title={hint} aria-label={hint}>i</b>}</span>
+      <span className="ctl">
         <input type="number" inputMode="decimal" step={step} value={shown} placeholder={optional ? 'auto' : undefined}
           onChange={e => onChange(e.target.value === '' ? (optional ? undefined : NaN) : Number(e.target.value) / scale)} />
-        {unit && <i>{unit}</i>}
+        <i>{unit || '–'}</i>
       </span>
       {hint && <small>{hint}</small>}
     </label>
+  );
+}
+
+/** A select laid out like the numeric fields. */
+export function Sel({ label, value, onChange, options, hint }: { label: string; value: string; onChange: (v: string) => void; options: [string, string][]; hint?: string }) {
+  return (
+    <label className="st-field">
+      <span className="lbl">{label}{hint && <b className="st-i" title={hint} aria-label={hint}>i</b>}</span>
+      <select value={value} onChange={e => onChange(e.target.value)}>{options.map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select>
+      {hint && <small>{hint}</small>}
+    </label>
+  );
+}
+
+/** A collapsible group of inputs in the property panel. */
+export function Group({ title, children, open = true }: { title: string; children: ReactNode; open?: boolean }) {
+  return <details className="st-group" open={open}><summary>{title}</summary><div className="st-rows">{children}</div></details>;
+}
+
+/** Result sections as tabs. All panes stay mounted (hidden when inactive) so a calculation made in one keeps its state. */
+export function Panes({ id, panes, actions }: { id: string; panes: { id: string; label: string; node: ReactNode }[]; actions?: ReactNode }) {
+  const key = `tds-pane:${id}`;
+  const [active, setActive] = useState(panes[0].id);
+  useEffect(() => { try { const v = localStorage.getItem(key); if (v && panes.some(p => p.id === v)) setActive(v); } catch { /* storage unavailable */ } }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
+  const pick = (v: string, focus = false) => { setActive(v); try { localStorage.setItem(key, v); } catch { /* storage unavailable */ } if (focus) requestAnimationFrame(() => document.getElementById(`pane-tab-${v}`)?.focus()); };
+  const onKey = (e: React.KeyboardEvent) => {
+    const i = panes.findIndex(p => p.id === active);
+    const to = e.key === 'ArrowRight' ? panes[(i + 1) % panes.length] : e.key === 'ArrowLeft' ? panes[(i - 1 + panes.length) % panes.length] : e.key === 'Home' ? panes[0] : e.key === 'End' ? panes[panes.length - 1] : null;
+    if (to) { e.preventDefault(); pick(to.id, true); }
+  };
+  return (
+    <>
+      <div className="st-panebar">
+        <div role="tablist" aria-label="Results" onKeyDown={onKey}>
+          {panes.map(p => <button key={p.id} type="button" role="tab" id={`pane-tab-${p.id}`} aria-selected={p.id === active} aria-controls={`pane-${p.id}`} tabIndex={p.id === active ? 0 : -1} className={p.id === active ? 'on' : ''} onClick={() => pick(p.id)}>{p.label}</button>)}
+        </div>
+        {actions && <div className="st-panebar-act">{actions}</div>}
+      </div>
+      {panes.map(p => <div key={p.id} role="tabpanel" id={`pane-${p.id}`} aria-labelledby={`pane-tab-${p.id}`} className="st-pane" hidden={p.id !== active}>{p.node}</div>)}
+    </>
+  );
+}
+
+export interface StatusInfo { error?: string; balance?: { mass: number; salt: number; energy: number; energyPct: number }; warnings?: number }
+
+/** Bottom bar of the workspace: solver state, balance residuals, units. */
+export function StatusBar({ status, canEdit = true }: { status: StatusInfo; canEdit?: boolean }) {
+  const b = status.balance, warn = status.warnings ?? 0;
+  const state = status.error ? 'bad' : warn > 0 || (b && b.energyPct >= 1e-4) ? 'warn' : 'ok';
+  return (
+    <footer className="st-status" role="status">
+      <span className={`st-dot ${state}`} />
+      <b>{status.error ? 'Not solved' : 'Solved'}</b>
+      {status.error ? <span className="st-seg err" title={status.error}>{status.error}</span> : b && (
+        <>
+          <span className="st-seg" title="Mass balance residual of the whole plant">Mass <code>{b.mass.toExponential(1)}</code> kg/s</span>
+          <span className="st-seg" title="Salt balance residual">Salt <code>{b.salt.toExponential(1)}</code> kg/s</span>
+          <span className="st-seg" title="Energy balance residual">Energy <code>{b.energy.toExponential(1)}</code> kW</span>
+          <span className="st-seg">{warn === 0 ? 'No warnings' : `${warn} warning${warn > 1 ? 's' : ''}`}</span>
+        </>
+      )}
+      <span className="st-push" />
+      {!canEdit && <span className="st-seg">View only</span>}
+      <span className="st-seg">SI units · salinity in g/kg</span>
+    </footer>
+  );
+}
+
+/** The simulation workspace: property panel on the left, results in the middle, status bar below. */
+export function Workspace({ canEdit, inputs, reset, status, children }: { canEdit: boolean; inputs: ReactNode; reset: ReactNode; status: StatusInfo; children: ReactNode }) {
+  return (
+    <div className="st-ws">
+      <aside className="st-panel" aria-label="Inputs">
+        <div className="st-panel-head"><span>Inputs</span></div>
+        <fieldset className="st-inputs" disabled={!canEdit}>{inputs}{reset}</fieldset>
+      </aside>
+      <section className="st-center">{children}</section>
+      <StatusBar status={status} canEdit={canEdit} />
+    </div>
   );
 }
 

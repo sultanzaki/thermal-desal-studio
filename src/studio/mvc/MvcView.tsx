@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react';
 import type { ScaleReport } from '../scaling-report.ts';
 import { ScalingCard } from '../ScalingCard.tsx';
 import { MvcSweep } from '../SweepViews.tsx';
-import { Banner, BalanceChips, Kpi, Num, fmt, ResetButton, DiagramExport } from '../ui.tsx';
+import { Banner, BalanceChips, Group, Kpi, Num, Panes, Workspace, fmt, ResetButton, DiagramExport } from '../ui.tsx';
 import { DEFAULT_MVC, MvcError, solveMvc, type MvcInput, type MvcResult } from './model.ts';
 import { exportMvcPdf } from './report.ts';
 
@@ -54,7 +54,6 @@ export function MvcResults({ r, name }: { r: MvcResult; name: string }) {
   const b = r.balance;
   return (
     <>
-      <div className="st-actions"><button type="button" className="st-btn" id="mvc-pdf" onClick={() => exportMvcPdf(r, name, scale)}>Export PDF report</button></div>
       <div className="st-kpis">
         <Kpi label="Specific energy" value={f(r.specificEnergy, 2)} unit="kWh/m³" sub="electric" />
         <Kpi label="Electric power" value={f(r.electricPower, 0)} unit="kW" sub={`shaft ${f(r.shaftPower, 0)} kW`} />
@@ -65,8 +64,10 @@ export function MvcResults({ r, name }: { r: MvcResult; name: string }) {
       </div>
       <Banner warnings={r.warnings.length} balancePct={b.energyPct} />
       {r.warnings.length > 0 && <ul className="st-warns" role="status">{r.warnings.map(w => <li key={w}>{w}</li>)}</ul>}
-      <section className="st-card"><div className="st-card-head"><h2>Flow diagram</h2><DiagramExport name={name} /></div><Diagram r={r} /></section>
-      <section className="st-card"><h2>Heat exchangers</h2>
+      <Panes id="mvc" actions={<button type="button" className="st-btn" id="mvc-pdf" onClick={() => exportMvcPdf(r, name, scale)}>Export PDF report</button>} panes={[
+        { id: 'flow', label: 'Flowsheet', node: <section className="st-card"><div className="st-card-head"><h2>Flow diagram</h2><DiagramExport name={name} /></div><Diagram r={r} /></section> },
+        { id: 'equipment', label: 'Equipment', node: <>
+          <section className="st-card"><h2>Heat exchangers</h2>
         <div className="st-table"><table>
           <thead><tr><th>Unit</th><th>Duty kW</th><th>Hot side °C</th><th>Cold side °C</th><th>ΔT / LMTD K</th><th>U kW/m²K</th><th>Area m²</th></tr></thead>
           <tbody>
@@ -74,16 +75,17 @@ export function MvcResults({ r, name }: { r: MvcResult; name: string }) {
             <tr><td>Pre-heater</td><td>{f(r.preheater.duty, 0)}</td><td>{f(r.preheater.hotIn)} → {f(r.preheater.hotOut)}</td><td>{f(r.preheater.coldIn)} → {f(r.preheater.coldOut)}</td><td>{f(r.preheater.lmtd, 2)}</td><td>{f(r.preheater.u, 2)}</td><td>{f(r.preheater.area, 0)}</td></tr>
           </tbody></table></div>
       </section>
-      <section className="st-card"><h2>Compressor</h2>
+          <section className="st-card"><h2>Compressor</h2>
         <div className="st-table"><table><tbody>
           <tr><td>Suction</td><td>{f(r.suction.p, 2)} kPa, {f(r.suction.t)} °C saturated, {f(r.suction.v, 2)} m³/kg</td></tr>
           <tr><td>Discharge (real)</td><td>{f(r.discharge.p, 2)} kPa, {f(r.discharge.t)} °C, saturation {f(r.dischargeSat)} °C</td></tr>
           <tr><td>Specific work</td><td>{f(r.specificWork, 1)} kJ/kg vapor</td></tr>
         </tbody></table></div>
       </section>
-      <section className="st-card"><h2>Plant balance</h2><BalanceChips {...b} basis="feed and shaft work in; distillate and blowdown out" /></section>
-      <ScalingCard points={[{ label: 'Evaporator', tempC: r.input.brineT, salinity: r.input.blowdownS }]} xLabel="Evaporator" feedS={r.input.feedS} onResult={setScale} />
-      <MvcSweep c={r.input} />
+          <section className="st-card"><h2>Plant balance</h2><BalanceChips {...b} basis="feed and shaft work in; distillate and blowdown out" /></section></> },
+        { id: 'scale', label: 'Scale formation', node: <ScalingCard points={[{ label: 'Evaporator', tempC: r.input.brineT, salinity: r.input.blowdownS }]} xLabel="Evaporator" feedS={r.input.feedS} onResult={setScale} /> },
+        { id: 'sens', label: 'Sensitivity', node: <MvcSweep c={r.input} /> },
+      ]} />
     </>
   );
 }
@@ -96,31 +98,29 @@ export default function MvcView({ mvc, name, onChange, canEdit = true }: { mvc: 
   const n = (k: keyof MvcInput, label: string, unit: string, extra: { scale?: number; hint?: string; step?: string } = {}) =>
     <Num label={label} unit={unit} value={mvc[k] as number} onChange={v => set(k, v as never)} {...extra} />;
   return (
-    <div className="st-split">
-      <fieldset className="st-inputs" disabled={!canEdit}>
-        <section className="st-card"><h2>Plant</h2>{n('capacity', 'Distillate capacity', 'm³/day')}{n('compressors', 'Compressors in parallel', '', { step: '1' })}</section>
-        <section className="st-card"><h2>Evaporator and compressor</h2>
+    <Workspace canEdit={canEdit} inputs={<>
+
+        <Group title="Plant">{n('capacity', 'Distillate capacity', 'm³/day')}{n('compressors', 'Compressors in parallel', '', { step: '1' })}</Group>
+        <Group title="Evaporator and compressor">
           {n('brineT', 'Brine boiling temperature', '°C')}
           {n('lift', 'Compressor temperature lift', 'K', { hint: 'Rise of saturation temperature across the compressor. Sets the evaporator driving force and the power.' })}
           {n('suctionLoss', 'Suction loss', 'K', { hint: 'Temperature drop of the vapor between evaporator and compressor.' })}
           {n('etaIsentropic', 'Isentropic efficiency', '', { step: '0.01' })}
           {n('etaElectric', 'Electric efficiency (motor and drive)', '', { step: '0.01' })}
-        </section>
-        <section className="st-card"><h2>Feed and salinity</h2>
+        </Group>
+        <Group title="Feed and salinity">
           {n('seawaterT', 'Seawater inlet', '°C')}
           {n('feedS', 'Seawater salinity', 'g/kg', { scale: 1000 })}
           {n('blowdownS', 'Blowdown salinity', 'g/kg', { scale: 1000 })}
           {n('minApproach', 'Minimum approach, pre-heater', 'K')}
-        </section>
-        <section className="st-card"><h2>Heat transfer coefficients</h2>
+        </Group>
+        <Group title="Heat transfer coefficients">
           <Num label="U, evaporator" unit="kW/m²K" value={mvc.uEvaporator} optional onChange={v => set('uEvaporator', v)} hint="Empty uses the El-Dessouky and Ettouney correlation." />
           <Num label="U, pre-heater" unit="kW/m²K" value={mvc.uPreheater} optional onChange={v => set('uPreheater', v)} hint="Empty uses 3.0." />
-        </section>
-        <ResetButton current={mvc} defaults={DEFAULT_MVC} onChange={onChange} />
-      </fieldset>
-      <div className="st-results">
-        {'error' in out ? <div className="st-error-card" role="alert"><h2>This design cannot be calculated</h2><p>{out.error}</p></div> : <MvcResults r={out.r} name={name} />}
-      </div>
-    </div>
+        </Group>
+      </>} reset={<ResetButton current={mvc} defaults={DEFAULT_MVC} onChange={onChange} />}
+      status={'error' in out ? { error: out.error } : { balance: out.r.balance, warnings: out.r.warnings.length }}>
+      {'error' in out ? <div className="st-error-card" role="alert"><h2>This design cannot be calculated</h2><p>{out.error}</p></div> : <MvcResults r={out.r} name={name} />}
+    </Workspace>
   );
 }

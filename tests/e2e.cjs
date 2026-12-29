@@ -82,7 +82,7 @@ const log = m => console.log('•', m);
   await page.click('.st-tabs button:has-text("MSF")'); await page.reload(); await page.waitForSelector('.st-tabs button[aria-selected=true]:has-text("MSF")'); log('last tab is remembered');
   await page.click('.st-tabs button:has-text("MED")');
   // Scale formation runs PHREEQC in the browser on request.
-  await page.click('#scaling-run'); await page.waitForSelector('#scaling-verdict', { timeout: 30000 });
+  await page.click('#pane-tab-scale'); await page.click('#scaling-run'); await page.waitForSelector('#scaling-verdict', { timeout: 30000 });
   assert.match(await page.locator('#scaling-verdict').innerText(), /Calcium sulfate/); log('scaling check runs PHREEQC');
   await page.selectOption('#scaling-card select >> nth=0', 'custom'); await page.selectOption('#scaling-card select >> nth=1', 'degassed'); await page.click('#scaling-run');
   await page.waitForSelector('#scaling-alkaline', { timeout: 30000 }); assert.match(await page.locator('#scaling-alkaline').innerText(), /Magnesium hydroxide/); log('own water analysis and degassed case run');
@@ -92,7 +92,7 @@ const log = m => console.log('•', m);
   await page.fill('.st-field:has-text("Number of effects") input', '4'); await page.click('button:has-text("Reset to defaults")');
   assert.equal(await page.inputValue('.st-field:has-text("Number of effects") input'), '6');
   await page.click('.st-undo button'); assert.equal(await page.inputValue('.st-field:has-text("Number of effects") input'), '4'); log('reset to defaults can be undone');
-  const [png] = await Promise.all([page.waitForEvent('download'), page.click('button:has-text("Save as PNG")')]);
+  await page.click('#pane-tab-flow'); const [png] = await Promise.all([page.waitForEvent('download'), page.click('button:has-text("Save as PNG")')]);
   assert.equal(fs.readFileSync(await png.path()).subarray(1, 4).toString(), 'PNG'); assert.match(png.suggestedFilename(), /_flow_diagram\.png$/); log('diagram downloads as PNG');
   await page.fill('.st-field:has-text("Number of effects") input', '7');
   await page.keyboard.press('Control+s');

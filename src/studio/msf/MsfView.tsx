@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react';
 import type { ScaleReport } from '../scaling-report.ts';
 import { ScalingCard } from '../ScalingCard.tsx';
 import { MsfSweep } from '../SweepViews.tsx';
-import { Banner, BalanceChips, Kpi, LineChart, Num, fmt as f, ResetButton, DiagramExport } from '../ui.tsx';
+import { Banner, BalanceChips, Group, Kpi, LineChart, Num, Panes, Workspace, fmt as f, ResetButton, DiagramExport } from '../ui.tsx';
 import { exportMsfPdf } from './report.ts';
 import { DEFAULT_MSF, MsfError, solveMsf, type MsfInput, type MsfResult } from './model.ts';
 
@@ -57,7 +57,6 @@ export function MsfResults({ r, name }: { r: MsfResult; name: string }) {
   const labels = r.stages.map(s => s.i);
   return (
     <>
-      <div className="st-actions"><button type="button" className="st-btn" id="msf-pdf" onClick={() => exportMsfPdf(r, name, scale)}>Export PDF report</button></div>
       <div className="st-kpis">
         <Kpi label="GOR" value={f(r.gor, 2)} sub={`PR ${f(r.performanceRatio, 2)}`} />
         <Kpi label="Steam" value={f(r.steam * 3.6, 1)} unit="t/h" sub={`${f(r.heater.duty / 1000, 1)} MW`} />
@@ -68,24 +67,28 @@ export function MsfResults({ r, name }: { r: MsfResult; name: string }) {
       </div>
       <Banner warnings={r.warnings.length} balancePct={bal.energyPct} />
       {r.warnings.length > 0 && <ul className="st-warns" role="status">{r.warnings.map(w => <li key={w}>{w}</li>)}</ul>}
-      <section className="st-card"><div className="st-card-head"><h2>Flow diagram</h2><DiagramExport name={name} /></div><Diagram r={r} /></section>
-      <section className="st-card"><h2>Temperature profile</h2>
-        <LineChart labels={labels} xLabel="Stage" every={Math.ceil(labels.length / 12)} series={[
+      <Panes id="msf" actions={<button type="button" className="st-btn" id="msf-pdf" onClick={() => exportMsfPdf(r, name, scale)}>Export PDF report</button>} panes={[
+        { id: 'flow', label: 'Flowsheet', node: <section className="st-card"><div className="st-card-head"><h2>Flow diagram</h2><DiagramExport name={name} /></div><Diagram r={r} /></section> },
+        { id: 'profile', label: 'Profiles', node: <section className="st-card"><h2>Temperature profile</h2>
+          <LineChart labels={labels} xLabel="Stage" every={Math.ceil(labels.length / 12)} series={[
           { name: 'Brine leaving stage', cls: 'l-tb', values: r.stages.map(s => s.tb) },
           { name: 'Vapor condenses', cls: 'l-tc', values: r.stages.map(s => s.tc) },
           { name: 'Tube side out', cls: 'l-tv', values: r.stages.map(s => s.tubeOut) },
         ]} />
-      </section>
-      <section className="st-card"><h2>Stages</h2>
-        <div className="st-table"><table>
+        </section> },
+        { id: 'tables', label: 'Tables', node: <>
+          <section className="st-card"><h2>Stages</h2>
+            <div className="st-table"><table>
           <thead><tr><th>Stage</th><th>Section</th><th>Brine °C</th><th>Vapor °C</th><th>BPE K</th><th>NEA K</th><th>Condenses °C</th><th>Brine out kg/s</th><th>Salinity g/kg</th><th>Vapor kg/s</th><th>Duty kW</th><th>Tube in °C</th><th>Tube out °C</th><th>LMTD K</th><th>U kW/m²K</th><th>Area m²</th></tr></thead>
           <tbody>{r.stages.map(s => <tr key={s.i}><td>{s.i}</td><td>{s.section === 'recovery' ? 'Recovery' : 'Reject'}</td><td>{f(s.tb)}</td><td>{f(s.tv)}</td><td>{f(s.bpe, 2)}</td><td>{f(s.nea, 2)}</td><td>{f(s.tc)}</td><td>{f(s.brineOut, 1)}</td><td>{f(s.salinity * 1000)}</td><td>{f(s.vapor, 2)}</td><td>{f(s.duty, 0)}</td><td>{f(s.tubeIn)}</td><td>{f(s.tubeOut)}</td><td>{f(s.lmtd, 2)}</td><td>{f(s.u, 2)}</td><td>{f(s.area, 0)}</td></tr>)}
             <tr className="tot"><td colSpan={10}>Brine heater, steam {r.input.steamT} °C</td><td>{f(r.heater.duty, 0)}</td><td>{f(r.heater.tin)}</td><td>{f(r.heater.tout)}</td><td>{f(r.heater.lmtd, 2)}</td><td>{f(r.heater.u, 2)}</td><td>{f(r.heater.area, 0)}</td></tr>
-          </tbody></table></div>
-      </section>
-      <section className="st-card"><h2>Plant balance</h2><BalanceChips {...bal} basis="steam and cooling seawater in; condensate, distillate, blowdown and rejected seawater out" /></section>
-      <ScalingCard points={[{ label: 'Top', tempC: r.input.tbt, salinity: r.recycleS }, ...r.stages.map(s => ({ label: `Stage ${s.i}`, tempC: s.tb, salinity: s.salinity }))]} labels={['Top', ...r.stages.map(s => s.i)]} xLabel="Stage" feedS={r.input.feedS} onResult={setScale} />
-      <MsfSweep c={r.input} />
+          </tbody>
+            </table></div>
+          </section>
+          <section className="st-card"><h2>Plant balance</h2><BalanceChips {...bal} basis="steam and cooling seawater in; condensate, distillate, blowdown and rejected seawater out" /></section></> },
+        { id: 'scale', label: 'Scale formation', node: <ScalingCard points={[{ label: 'Top', tempC: r.input.tbt, salinity: r.recycleS }, ...r.stages.map(s => ({ label: `Stage ${s.i}`, tempC: s.tb, salinity: s.salinity }))]} labels={['Top', ...r.stages.map(s => s.i)]} xLabel="Stage" feedS={r.input.feedS} onResult={setScale} /> },
+        { id: 'sens', label: 'Sensitivity', node: <MsfSweep c={r.input} /> },
+      ]} />
     </>
   );
 }
@@ -98,16 +101,14 @@ export default function MsfView({ msf, name, onChange, canEdit = true }: { msf: 
   const n = (k: keyof MsfInput, label: string, unit: string, extra: { scale?: number; hint?: string; step?: string } = {}) =>
     <Num label={label} unit={unit} value={msf[k] as number} onChange={v => set(k, v as never)} {...extra} />;
   return (
-    <div className="st-split">
-      <fieldset className="st-inputs" disabled={!canEdit}>
-        <section className="st-card">
-          <h2>Plant</h2>
+    <Workspace canEdit={canEdit} inputs={<>
+
+        <Group title="Plant">
           {n('capacity', 'Distillate capacity', 'm³/day')}
           {n('stages', 'Number of stages', '', { step: '1' })}
           {n('recoveryStages', 'Heat recovery stages', '', { step: '1', hint: 'The remaining stages reject heat to seawater.' })}
-        </section>
-        <section className="st-card">
-          <h2>Temperatures</h2>
+        </Group>
+        <Group title="Temperatures">
           {n('steamT', 'Heating steam', '°C')}
           {n('tbt', 'Top brine temperature', '°C')}
           {n('lastBrineT', 'Last stage brine', '°C', { hint: 'Also the blowdown temperature.' })}
@@ -115,22 +116,18 @@ export default function MsfView({ msf, name, onChange, canEdit = true }: { msf: 
           {n('feedT', 'Makeup / seawater outlet', '°C', { hint: 'Seawater leaves the reject section at this temperature.' })}
           {n('lineLoss', 'Loss between flash and tubes', 'K')}
           <label className="st-check"><input type="checkbox" checked={msf.nea} onChange={e => set('nea', e.target.checked)} />Include non-equilibrium allowance</label>
-        </section>
-        <section className="st-card">
-          <h2>Salinity</h2>
+        </Group>
+        <Group title="Salinity">
           {n('feedS', 'Seawater salinity', 'g/kg', { scale: 1000 })}
           {n('blowdownS', 'Blowdown salinity limit', 'g/kg', { scale: 1000, hint: 'Sets the makeup flow through the salt balance.' })}
-        </section>
-        <section className="st-card">
-          <h2>Heat transfer coefficients</h2>
+        </Group>
+        <Group title="Heat transfer coefficients">
           <Num label="U, stage condensers" unit="kW/m²K" value={msf.uStage} optional onChange={v => set('uStage', v)} hint="Empty uses the literature correlation." />
           <Num label="U, brine heater" unit="kW/m²K" value={msf.uHeater} optional onChange={v => set('uHeater', v)} />
-        </section>
-        <ResetButton current={msf} defaults={DEFAULT_MSF} onChange={onChange} />
-      </fieldset>
-      <div className="st-results">
-        {'error' in out ? <div className="st-error-card" role="alert"><h2>This design cannot be calculated</h2><p>{out.error}</p></div> : <MsfResults r={out.r} name={name} />}
-      </div>
-    </div>
+        </Group>
+      </>} reset={<ResetButton current={msf} defaults={DEFAULT_MSF} onChange={onChange} />}
+      status={'error' in out ? { error: out.error } : { balance: out.r.balance, warnings: out.r.warnings.length }}>
+      {'error' in out ? <div className="st-error-card" role="alert"><h2>This design cannot be calculated</h2><p>{out.error}</p></div> : <MsfResults r={out.r} name={name} />}
+    </Workspace>
   );
 }

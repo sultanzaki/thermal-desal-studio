@@ -5,7 +5,7 @@ import type { MedInput } from '../med/model.ts';
 import type { ScaleReport } from '../scaling-report.ts';
 import { ScalingCard } from '../ScalingCard.tsx';
 import { TvcSweep } from '../SweepViews.tsx';
-import { Kpi, Num, fmt, ResetButton } from '../ui.tsx';
+import { Group, Kpi, Num, Workspace, fmt, ResetButton } from '../ui.tsx';
 import { DEFAULT_TVC, TvcError, solveTvc, type TvcInput, type TvcResult } from './model.ts';
 import { adjustedMed, exportTvcPdf } from './report.ts';
 
@@ -38,19 +38,17 @@ export default function TvcView({ tvc, name, onChange, canEdit = true }: { tvc: 
   }, [tvc]);
   const r = 'r' in out ? out.r : null;
   return (
-    <div className="st-split">
-      <fieldset className="st-inputs" disabled={!canEdit}>
-        <section className="st-card">
-          <h2>Thermocompressor</h2>
+    <Workspace canEdit={canEdit} inputs={<>
+
+        <Group title="Thermocompressor">
           <Num label="Motive steam pressure" unit="kPa" value={tvc.motiveP} onChange={v => set('motiveP', v as number)} hint="Saturated steam. The heating steam temperature below sets the discharge pressure." />
           <Num label="Nozzle efficiency" unit="" value={tvc.etaNozzle} step="0.01" onChange={v => set('etaNozzle', v as number)} />
           <Num label="Mixing efficiency" unit="" value={tvc.etaMixing} step="0.01" onChange={v => set('etaMixing', v as number)} />
           <Num label="Diffuser efficiency" unit="" value={tvc.etaDiffuser} step="0.01" onChange={v => set('etaDiffuser', v as number)} />
-        </section>
+        </Group>
         <MedFields med={tvc} set={(k: keyof MedInput, v: MedInput[keyof MedInput]) => set(k, v as never)} />
-        <ResetButton current={tvc} defaults={DEFAULT_TVC} onChange={onChange} />
-      </fieldset>
-      <div className="st-results">
+      </>} reset={<ResetButton current={tvc} defaults={DEFAULT_TVC} onChange={onChange} />}
+      status={r ? { balance: adjustedMed(r).balance, warnings: r.warnings.length } : { error: (out as { error: string }).error }}>
         {!r ? <div className="st-error-card" role="alert"><h2>This design cannot be calculated</h2><p>{(out as { error: string }).error}</p></div> : (
           <MedResults r={adjustedMed(r)} name={name} slots={{
             actions: <div className="st-actions"><button type="button" className="st-btn" id="tvc-pdf" onClick={() => exportTvcPdf(r, name, scale)}>Export PDF report</button></div>,
@@ -63,10 +61,9 @@ export default function TvcView({ tvc, name, onChange, canEdit = true }: { tvc: 
                 <Kpi label="Heat transfer area" value={f(r.totalArea / 1000, 2)} unit="×10³ m²" sub={`${f(r.specificArea, 2)} m² per m³/day`} />
                 <Kpi label="Cooling seawater" value={f(r.condenser.cooling * 3.6, 0)} unit="t/h" sub={`feed ${f(r.med.feed * 3.6, 0)} t/h`} />
               </div>),
-            warnings: r.warnings, extra: <Ejector r={r} />, after: <><ScalingCard points={r.med.effects.map(e => ({ label: `Effect ${e.i}`, tempC: e.tb, salinity: e.salinity }))} labels={r.med.effects.map(e => e.i)} xLabel="Effect" feedS={r.input.feedS} onResult={setScale} /><TvcSweep c={r.input} /></>,
+            warnings: r.warnings, extra: <Ejector r={r} />, scale: <ScalingCard points={r.med.effects.map(e => ({ label: `Effect ${e.i}`, tempC: e.tb, salinity: e.salinity }))} labels={r.med.effects.map(e => e.i)} xLabel="Effect" feedS={r.input.feedS} onResult={setScale} />, sens: <TvcSweep c={r.input} />,
           }} />
         )}
-      </div>
-    </div>
+    </Workspace>
   );
 }

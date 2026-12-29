@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { DEFAULT_SCALE_FEED, ION_KEYS, MINERALS, WATCH_BAND, boundaryAt, brucitVerdict, browserLoader, caSO4Verdict, checkAnalysis, runScaling, solubilityGrid, standardIons, type BoundaryGrid, type Carbonate, type FeedIons, type ScaleFeed, type ScalePoint, type ScaleRow } from './scaling.ts';
 import type { ScaleReport } from './scaling-report.ts';
 import { ScaleMap } from './ScaleMap.tsx';
-import { AlertIcon, CheckIcon, Kpi, LineChart, Num, fmt } from './ui.tsx';
+import { AlertIcon, CheckIcon, Kpi, LineChart, Num, Sel, fmt } from './ui.tsx';
 
 const ION_LABEL: Record<keyof FeedIons, string> = { Na: 'Sodium', K: 'Potassium', Mg: 'Magnesium', Ca: 'Calcium', Cl: 'Chloride', SO4: 'Sulfate' };
 
@@ -48,18 +48,12 @@ export function ScalingCard({ points, feedS, xLabel = 'Point', labels, onResult 
         <button type="button" className="st-btn primary st-card-act" id="scaling-run" onClick={run} disabled={busy}>{busy ? 'Calculating…' : rows ? 'Recalculate' : 'Check scaling'}</button></div>
       <p className="st-note" style={{ marginTop: 0 }}>Saturation index SI = log₁₀(IAP/Ksp) of the minerals that foul seawater evaporators, at the brine temperature and salinity of each {xLabel.toLowerCase()}. The feed water is concentrated to that salinity and heated; activities follow the Pitzer model, which is built for concentrated brine.</p>
       <div className="st-sweep" style={{ gridTemplateColumns: 'repeat(auto-fit,minmax(200px,260px))' }}>
-        <label className="st-field">Feed water
-          <select value={custom ? 'custom' : 'standard'} onChange={e => { const c = e.target.value === 'custom'; if (c) setIons(standardIons(feedS)); setCustom(c); }}>
-            <option value="standard">Standard seawater</option><option value="custom">My water analysis</option>
-          </select>
-          <small>{custom ? 'Enter the lab analysis of the feed, mg per kg.' : 'Typical open-ocean ion ratios, scaled to the feed salinity.'}</small></label>
+        <Sel label="Feed water" value={custom ? 'custom' : 'standard'} onChange={v => { const c = v === 'custom'; if (c) setIons(standardIons(feedS)); setCustom(c); }} options={[['standard', 'Standard seawater'], ['custom', 'My water analysis']]}
+          hint={custom ? 'Enter the lab analysis of the feed, mg per kg.' : 'Typical open-ocean ion ratios, scaled to the feed salinity.'} />
         <Num label="Feed alkalinity" unit="meq/kg" value={alk} onChange={x => setAlk(x ?? NaN)} hint="As HCO₃⁻. Seawater is typically 2.1 to 2.5." />
         <Num label="Feed pH at 25 °C" unit="pH" value={pH} step="0.1" onChange={x => setPH(x ?? NaN)} />
-        <label className="st-field">Carbonate system
-          <select value={carbonate} onChange={e => setCarbonate(e.target.value as Carbonate)}>
-            <option value="closed">No CO₂ loss (closed)</option><option value="degassed">CO₂ lost to air level (degassed)</option>
-          </select>
-          <small>Two end members. A real plant lies in between; degassed raises pH and tests magnesium hydroxide.</small></label>
+        <Sel label="Carbonate system" value={carbonate} onChange={v => setCarbonate(v as Carbonate)} options={[['closed', 'No CO₂ loss (closed)'], ['degassed', 'CO₂ lost to air level (degassed)']]}
+          hint="Two end members. A real plant lies in between; degassed raises pH and tests magnesium hydroxide." />
         {carbonate === 'degassed' && <Num label="CO₂ pressure, log₁₀" unit="atm" value={logP} step="0.1" onChange={x => setLogP(x ?? NaN)} hint="Air is about −3.4." />}
         <Num label="Accepted calcium sulfate SI" unit="SI" value={limit} step="0.1" onChange={x => setLimit(x ?? NaN)} hint="0 = saturation. Raise only where an antiscalant supplier guarantees it." />
       </div>

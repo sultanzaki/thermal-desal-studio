@@ -4,7 +4,7 @@ import { DEFAULT_COMPARE, compareProcesses, validateCompare, type CompareInput, 
 import { exportComparePdf } from './compare-report.ts';
 import { PROCESSES, type ProcessKind, type StudioConfig } from './model.ts';
 import { CapacitySweep } from './SweepViews.tsx';
-import { Num, fmt, ResetButton } from './ui.tsx';
+import { Group, Num, Panes, Workspace, fmt, ResetButton } from './ui.tsx';
 
 const f = fmt;
 
@@ -31,22 +31,21 @@ export default function CompareView({ cfg, name, onChange, canEdit = true, onOpe
   }, [cfg, c]);
   const set = <K extends keyof CompareInput>(k: K, v: number | undefined) => onChange({ ...c, [k]: v as number });
   return (
-    <div className="st-split">
-      <fieldset className="st-inputs" disabled={!canEdit}>
-        <section className="st-card"><h2>Basis</h2>
+    <Workspace canEdit={canEdit} inputs={<>
+
+        <Group title="Basis">
           <Num label="Capacity" unit="m³/day" value={c.capacity} onChange={v => set('capacity', v)} hint="Common to all four processes. Everything else comes from each process's own tab." />
-        </section>
-        <section className="st-card"><h2>Energy prices</h2>
-          <Num label="Heat (steam)" unit="USD/MWh thermal" value={c.heatPrice} onChange={v => set('heatPrice', v)} hint="Assumption, set to your site's value." />
+        </Group>
+        <Group title="Energy prices">
+          <Num label="Heat (steam)" unit="USD/MWh th" value={c.heatPrice} onChange={v => set('heatPrice', v)} hint="Assumption, set to your site's value." />
           <Num label="Electricity" unit="USD/MWh" value={c.elecPrice} onChange={v => set('elecPrice', v)} hint="Assumption, set to your site's value." />
           <Num label="Auxiliary electricity, thermal processes" unit="kWh/m³" value={c.auxElec} onChange={v => set('auxElec', v)} hint="Pumps and auxiliaries are not calculated by the models. Enter an allowance to compare fairly with MVC." />
-        </section>
-        <ResetButton current={c} defaults={DEFAULT_COMPARE} onChange={onChange} />
-      </fieldset>
-      <div className="st-results">
-        {'error' in out ? <div className="st-error-card" role="alert"><h2>The comparison cannot be calculated</h2><p>{out.error}</p></div> : (
-          <>
-            <div className="st-actions"><button type="button" className="st-btn" id="cmp-pdf" onClick={() => exportComparePdf(out.rows, c, name)}>Export PDF report</button></div>
+        </Group>
+      </>} reset={<ResetButton current={c} defaults={DEFAULT_COMPARE} onChange={onChange} />}
+      status={'error' in out ? { error: out.error } : {}}>
+      {'error' in out ? <div className="st-error-card" role="alert"><h2>The comparison cannot be calculated</h2><p>{out.error}</p></div> : (
+        <Panes id="compare" actions={<button type="button" className="st-btn" id="cmp-pdf" onClick={() => exportComparePdf(out.rows, c, name)}>Export PDF report</button>} panes={[
+          { id: 'table', label: 'Comparison', node: <>
             <section className="st-card"><h2>Comparison at {f(c.capacity, 0)} m³/day</h2>
               <div className="st-table"><table>
                 <thead><tr><th>Process</th><th>GOR</th><th>Heat kWh(th)/m³</th><th>Electricity kWh/m³</th><th>Energy cost USD/m³</th><th>Area m²/(m³/day)</th><th>Warnings</th></tr></thead>
@@ -57,10 +56,10 @@ export default function CompareView({ cfg, name, onChange, canEdit = true, onOpe
             </section>
             <section className="st-card"><h2>Energy cost</h2><Bars rows={out.rows} pick={r => r.energyCost} unit="USD/m³" d={2} onOpen={onOpen} /></section>
             <section className="st-card"><h2>Heat transfer area</h2><Bars rows={out.rows} pick={r => r.specificArea} unit="m²/(m³/day)" d={2} onOpen={onOpen} /></section>
-            <CapacitySweep cfg={cfg} c={c} />
-          </>
-        )}
-      </div>
-    </div>
+          </> },
+          { id: 'capacity', label: 'Capacity sweep', node: <CapacitySweep cfg={cfg} c={c} /> },
+        ]} />
+      )}
+    </Workspace>
   );
 }

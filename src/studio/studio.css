@@ -3,7 +3,7 @@
 .studio{
   --navy:#06284d;--blue:#087de0;--blue-d:#0668bb;--cyan:#4cc5f4;--canvas:#f3f7fb;--paper:#fff;--line:#d9e7f2;--line-2:#e8f0f7;
   --ink:#0d2b45;--muted:#587087;--faint:#8499ab;--amber:#b9822f;--green:#1a8a5c;--bad:#b3261e;
-  --steam:#d9534f;--vapor:#2e9e6b;--brine:#8a5a2b;--feed:#087de0;--sea:#4cc5f4;--prod:#33566f;
+  --mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;--steam:#d9534f;--vapor:#2e9e6b;--brine:#8a5a2b;--feed:#087de0;--sea:#4cc5f4;--prod:#33566f;
   min-height:100vh;background:var(--canvas);color:var(--ink);font:14px/1.5 Inter,"Segoe UI",sans-serif;overflow-x:hidden;-webkit-font-smoothing:antialiased}
 .studio *{box-sizing:border-box}
 
@@ -49,17 +49,21 @@
 .st-inputs .st-card{display:grid;gap:12px;border-radius:14px}.st-inputs .st-card h2{margin:0;font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
 @keyframes st-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 
-/* ---- Fields ------------------------------------------------------------------------------------ */
-.st-field{display:grid;gap:4px;font-size:13px;font-weight:600;color:var(--ink)}
-.st-field>span{display:flex;align-items:stretch;border:1px solid #bdd0e0;border-radius:10px;background:#fff;transition:border-color .15s,box-shadow .15s;overflow:hidden}
-.st-field>span:hover{border-color:#8fb0cc}.st-field>span:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px rgba(8,125,224,.18)}
-.st-field input,.st-field select{flex:1;min-width:0;height:36px;padding:0 11px;border:0;font:inherit;font-weight:500;background:transparent;color:var(--ink);font-variant-numeric:tabular-nums;outline:0}
-.st-field>select{width:100%;border:1px solid #bdd0e0;border-radius:10px;background:#fff;height:38px}.st-field>select:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(8,125,224,.18)}
-.st-field i{font-style:normal;font-weight:500;font-size:12.5px;display:grid;place-items:center;padding:0 11px;background:#f1f6fa;border-left:1px solid var(--line-2);color:var(--muted);white-space:nowrap}
-.st-field small{color:var(--faint);font-size:12px;font-weight:400}
-.st-field input::placeholder{color:#a3b4c3}
+/* ---- Fields: one control family. In the property panel a field is a row (label, value, unit); in cards it is stacked. ---- */
+.st-field{display:grid;gap:3px;font-size:12px;font-weight:600;color:var(--ink)}
+.st-field .lbl{display:flex;align-items:center;gap:6px;min-width:0}
+.st-field .ctl{display:flex;align-items:stretch;border:1px solid #bccfdf;border-radius:5px;background:#fff;height:30px;overflow:hidden;transition:border-color .15s,box-shadow .15s}
+.st-field .ctl:hover{border-color:#8fb0cc}.st-field .ctl:focus-within{border-color:var(--blue);box-shadow:0 0 0 2px rgba(8,125,224,.2)}
+.st-field input,.st-field select{min-width:0;font:inherit;color:var(--ink);outline:0}
+.st-field input{flex:1;height:100%;padding:0 9px;border:0;background:transparent;text-align:right;font-family:var(--mono);font-size:12.5px;font-weight:500;font-variant-numeric:tabular-nums}
+.st-field select{width:100%;height:30px;padding:0 8px;border:1px solid #bccfdf;border-radius:5px;background:#fff;font-size:12.5px;font-weight:500}.st-field select:focus{border-color:var(--blue);box-shadow:0 0 0 2px rgba(8,125,224,.2)}
+.st-field .ctl i{font-style:normal;font-weight:500;font-size:11px;display:grid;place-items:center;min-width:42px;max-width:78px;padding:0 7px;background:#eef4f9;border-left:1px solid var(--line-2);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st-field small{color:var(--faint);font-size:11.5px;font-weight:400;line-height:1.35}
+.st-field input::placeholder{color:#a3b4c3;font-family:inherit}
 .st-field input:invalid,.st-field input[aria-invalid=true]{color:var(--bad)}
-.st-check{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--ink);font-weight:500}
+.st-i{display:none;width:13px;height:13px;border-radius:50%;border:1px solid #9db3c6;color:#7d94a8;font:700 9px/11px Inter,sans-serif;text-align:center;font-style:normal;cursor:help;flex:none}
+fieldset:disabled .st-field input,fieldset:disabled .st-field select{background:#f4f8fb;color:var(--muted)}
+.st-check{display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--ink);font-weight:500;padding:3px 12px}
 
 /* ---- Status banner, KPIs ------------------------------------------------------------------------ */
 .st-banner{display:flex;gap:12px;align-items:center;padding:10px 16px;border-radius:12px;border:1px solid #b8e0cb;background:#e7f6ee;color:#14663f;font-weight:600;font-size:13.5px}
@@ -161,9 +165,6 @@
 .st-kpi:nth-child(2){animation-delay:.04s}.st-kpi:nth-child(3){animation-delay:.08s}.st-kpi:nth-child(4){animation-delay:.12s}.st-kpi:nth-child(5){animation-delay:.16s}.st-kpi:nth-child(6){animation-delay:.2s}.st-kpi:nth-child(7){animation-delay:.24s}
 .st-banner{animation:st-in .3s ease both}.st-banner svg{animation:st-pop .5s cubic-bezier(.2,.7,.2,1) .1s both}
 .st-check-chip{transition:transform .15s,box-shadow .15s}.st-check-chip:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(6,40,77,.08)}
-.st-field>span,.st-field input,.st-field select{transition:border-color .15s,box-shadow .2s,background-color .15s}
-.st-field:hover>span{border-color:#9fbdd6}
-.st-field:focus-within>label,.st-field:focus-within>b{color:var(--blue)}
 .st-chart svg path[class]:not(.area){stroke-dasharray:1;stroke-dashoffset:1;animation:st-draw .9s cubic-bezier(.4,0,.2,1) forwards}
 @keyframes st-draw{to{stroke-dashoffset:0}}
 .st-bar i{transform-origin:left;animation:st-grow .7s cubic-bezier(.2,.7,.2,1) both}@keyframes st-grow{from{transform:scaleX(0)}}
@@ -200,3 +201,85 @@
 .st-map .path{fill:none;stroke:#0b2f55;stroke-width:1.6;stroke-opacity:.55}.st-map .pt{fill:#0b2f55;stroke:#fff;stroke-width:1.5;transition:r .15s}.st-map .pt:hover{r:6.5}.st-map .pt.worst{fill:#197fae}
 .st-map .plabel{font-size:11px;font-weight:600;fill:#0b2f55}
 .st-margins{margin:10px 0 4px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+
+/* ================= Technical workspace skin ================= */
+.studio{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;min-height:0}
+.st-head{position:static;min-height:44px;padding:5px 14px;gap:8px}.st-head>b{font-size:14px}
+.st-btn{height:28px;padding:0 11px;border-radius:6px;font-size:12.5px}
+.st-btn.primary{box-shadow:none}.st-btn.primary:hover:not(:disabled){box-shadow:none}.st-btn:hover{transform:none}
+.st-state{font-size:11.5px;padding:2px 9px 2px 7px}
+.st-tabs{position:static;padding:0 14px;gap:0;height:36px;align-items:stretch;background:#f4f8fc;overflow-x:auto}
+.st-tabs button{padding:0 16px;border-radius:0;border-bottom:2px solid transparent;border-right:1px solid var(--line-2);align-items:center}
+.st-tabs .txt{display:flex;gap:8px;align-items:baseline}.st-tabs b{font-size:13px}.st-tabs span.sub{font-size:11.5px;color:var(--faint)}
+.st-tabs button.on{background:#fff;border-bottom-color:var(--blue)}.st-tabs button:hover:not(.on){background:#eaf2f9}
+.st-tabs .cmp{margin-left:auto;border-left:1px solid var(--line-2);border-radius:0;padding-left:16px}
+.st-main{flex:1;min-height:0;display:flex;flex-direction:column;max-width:none;margin:0;padding:0}
+.st-main>.st-error{margin:8px 14px 0}
+.st-ws{flex:1;min-height:0;display:grid;grid-template-columns:330px minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+.st-panel{grid-row:1;grid-column:1;min-height:0;display:flex;flex-direction:column;background:#fff;border-right:1px solid var(--line)}
+.st-panel-head{height:30px;flex:none;display:flex;align-items:center;padding:0 12px;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);background:#f4f8fc;border-bottom:1px solid var(--line)}
+.st-panel .st-inputs{flex:1;min-height:0;overflow:auto;display:block;position:static;max-height:none;padding:0;margin:0;border:0;-webkit-mask-image:none;mask-image:none;scrollbar-width:thin}
+.st-center{grid-row:1;grid-column:2;min-height:0;overflow:auto;padding:12px 14px 18px;display:grid;align-content:start;gap:10px;grid-template-columns:minmax(0,1fr);background:var(--canvas)}
+.st-group{border-bottom:1px solid var(--line-2)}
+.st-group>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:7px;height:28px;padding:0 12px;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--navy);background:#fafcfe;border-bottom:1px solid var(--line-2);position:sticky;top:0;z-index:2;user-select:none}
+.st-group>summary::-webkit-details-marker{display:none}.st-group>summary:hover{background:#f0f6fb}
+.st-group>summary::before{content:"";width:5px;height:5px;border:solid var(--muted);border-width:0 1.5px 1.5px 0;transform:rotate(-45deg);transition:transform .15s;margin-right:2px}.st-group[open]>summary::before{transform:rotate(45deg)}
+.st-group>summary:focus-visible{outline:2px solid var(--cyan);outline-offset:-2px}
+.st-rows{padding:3px 0 6px;display:grid}
+.st-inputs .st-field{grid-template-columns:minmax(0,1fr) 140px;align-items:center;column-gap:8px;padding:2px 12px;min-height:32px;gap:0 8px}
+.st-inputs .st-field .lbl{font-size:12.5px;font-weight:500;color:#2b4a63;line-height:1.25}.st-inputs .st-field .ctl,.st-inputs .st-field select{height:26px}.st-inputs .st-field select{font-size:12px}
+.st-inputs .st-field .st-i{display:inline-block}
+.st-inputs .st-field small{grid-column:1/-1;display:none;padding:2px 0 3px}
+.st-inputs .st-field:focus-within small{display:block}.st-inputs .st-field:hover{background:#f5f9fc}.st-inputs .st-field:focus-within{background:#eef6fd}
+.st-reset{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--line);padding:8px 12px;z-index:3}.st-reset .st-btn{width:100%;justify-content:center}
+/* result tabs */
+.st-panebar{position:sticky;top:-12px;z-index:6;margin:0 -14px;padding:0 14px;background:var(--canvas);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;height:38px}
+.st-panebar [role=tablist]{display:flex;height:100%;overflow-x:auto;scrollbar-width:none}
+.st-panebar button[role=tab]{border:0;background:none;padding:0 14px;font:inherit;font-size:12.5px;font-weight:600;color:var(--muted);border-bottom:2px solid transparent;cursor:pointer;height:100%;white-space:nowrap;transition:color .15s,background-color .15s}
+.st-panebar button[role=tab]:hover:not(.on){color:var(--ink);background:#e9f1f8}.st-panebar button[role=tab].on{color:var(--ink);border-bottom-color:var(--blue)}
+.st-panebar button[role=tab]:focus-visible{outline:2px solid var(--cyan);outline-offset:-3px}
+.st-panebar-act{margin-left:auto;display:flex;gap:8px;flex:none}.st-panebar-act .st-actions{display:flex}
+.st-pane{display:grid;gap:12px;padding-top:2px;grid-template-columns:minmax(0,1fr);align-content:start}.st-pane[hidden]{display:none}
+/* readouts */
+.st-kpis{display:flex;flex-wrap:wrap;gap:0;border:1px solid var(--line);border-radius:8px;background:#fff;overflow:hidden;margin:0}
+.st-kpi,.st-kpi:first-child{flex:1 1 150px;border:0;border-right:1px solid var(--line-2);border-radius:0;padding:9px 13px 8px;background:#fff;color:var(--ink);animation:none;box-shadow:none}
+.st-kpi::before,.st-kpi:first-child::before{left:0;right:0;top:0;bottom:auto;height:2px;width:auto;background:var(--cyan);opacity:.9}.st-kpi:first-child::before{background:var(--blue)}
+.st-kpi:hover{transform:none;box-shadow:none;background:#f9fcfe}
+.st-kpi span,.st-kpi:first-child span{font-size:10.5px;letter-spacing:.07em;color:var(--muted)}
+.st-kpi b,.st-kpi:first-child b{font-family:var(--mono);font-size:20px;font-weight:600;color:var(--ink);letter-spacing:-.02em}
+.st-kpi small,.st-kpi:first-child small{color:var(--muted);font-size:11.5px;font-family:Inter,sans-serif}.st-kpi em,.st-kpi:first-child em{color:var(--faint);font-size:11px}
+.st-kpi:last-child{border-right:0}
+.st-margins{margin:8px 0 4px}
+/* panels and tables */
+.st-card{border-radius:8px;padding:12px 14px;animation:none}
+.st-card h2{font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--navy);margin:0 0 10px;padding-bottom:8px;border-bottom:1px solid var(--line-2)}
+.st-card-head{padding-bottom:8px;margin-bottom:10px;border-bottom:1px solid var(--line-2)}.st-card-head h2{margin:0;padding:0;border:0}
+.st-card-act{height:26px;font-size:12px}
+.st-error-card h2{text-transform:none;letter-spacing:0;border:0;padding:0;font-size:15px;color:#7a1a14}
+.st-banner{padding:6px 12px;border-radius:6px;font-size:12.5px;gap:10px}.st-banner svg{width:17px;height:17px}
+.st-warns{border-radius:6px;padding:8px 14px 8px 30px;font-size:12.5px}
+.st-table{border-radius:6px}.st-table table{font-size:12px}
+.st-table th{padding:6px 10px;font-size:11px;text-transform:uppercase;letter-spacing:.04em}.st-table td{padding:5px 10px;font-family:var(--mono);font-size:12px}
+.st-table td:first-child{font-family:Inter,sans-serif;font-size:12.5px}
+.st-table tbody tr:nth-child(even) td{background:#fafcfe}.st-table tbody tr:hover td{background:#eef6fd}
+.st-check-chip{border-radius:6px;padding:8px 11px}
+.st-diagram{border-radius:6px}.st-chart .grid{stroke:#e6eef5}
+.st-sweep{gap:12px 22px}
+.st-streams div{border-radius:6px}
+/* status bar */
+.st-status{grid-column:1/-1;grid-row:2;display:flex;align-items:center;gap:0;height:26px;padding:0 12px;background:var(--navy);color:#bcd2e6;font-size:11.5px;white-space:nowrap;overflow:hidden}
+.st-status .st-dot{width:8px;height:8px;border-radius:50%;margin-right:7px;flex:none;background:#3ddc97;box-shadow:0 0 0 3px rgba(61,220,151,.2)}
+.st-dot.warn{background:#f5b942;box-shadow:0 0 0 3px rgba(245,185,66,.2)}.st-dot.bad{background:#ff6b6b;box-shadow:0 0 0 3px rgba(255,107,107,.22)}
+.st-status b{color:#fff;font-weight:600;margin-right:12px}.st-status .st-push{flex:1}
+.st-seg{padding:0 12px;border-left:1px solid rgba(255,255,255,.16);overflow:hidden;text-overflow:ellipsis}.st-seg code{font-family:var(--mono);color:#fff}.st-seg.err{color:#ffd1cd;min-width:0}
+@media (max-width:980px){
+  .studio{height:auto;overflow:visible}.st-main{display:block}
+  .st-ws{display:block}.st-panel{border-right:0;border-bottom:1px solid var(--line)}.st-panel .st-inputs{overflow:visible}
+  .st-center{overflow:visible;padding:10px}.st-panebar{top:0;margin:0 -10px;padding:0 10px}
+  .st-status{position:sticky;bottom:0;z-index:20}.st-seg:nth-of-type(n+4){display:none}
+  .st-tabs{height:auto;padding:0 8px}.st-tabs button{padding:8px 12px}.st-tabs .txt{display:grid}
+  .st-kpi,.st-kpi:first-child{flex:1 1 44%}
+}
+.st-field{align-content:start}
+.st-sweep .st-field,.st-card .st-field{align-self:start}
+.st-table+.st-note,.st-table+p{margin-top:10px}

@@ -4,7 +4,7 @@ import { exportMedPdf } from './report.ts';
 import type { ScaleReport } from '../scaling-report.ts';
 import { ScalingCard } from '../ScalingCard.tsx';
 import { MedSweep } from '../SweepViews.tsx';
-import { Banner, BalanceChips, Kpi, LineChart, Num, fmt, ResetButton, DiagramExport } from '../ui.tsx';
+import { Banner, BalanceChips, Group, Kpi, LineChart, Num, Panes, Sel, Workspace, fmt, ResetButton, DiagramExport } from '../ui.tsx';
 import { DEFAULT_MED, MedError, solveMed, type FeedMode, type MedInput, type MedResult } from './model.ts';
 
 const f = fmt;
@@ -51,7 +51,7 @@ function Diagram({ r }: { r: MedResult }) {
   );
 }
 
-export interface ResultSlots { actions: ReactNode; kpis: ReactNode; warnings: string[]; extra: ReactNode; after?: ReactNode }
+export interface ResultSlots { actions: ReactNode; kpis: ReactNode; warnings: string[]; extra: ReactNode; scale?: ReactNode; sens?: ReactNode }
 
 /** `slots` lets MED-TVC replace the headline cards and add its ejector section while reusing the rest. */
 export function MedResults({ r, name, slots }: { r: MedResult; name: string; slots?: ResultSlots }) {
@@ -60,7 +60,6 @@ export function MedResults({ r, name, slots }: { r: MedResult; name: string; slo
   const warns = slots?.warnings ?? r.warnings;
   return (
     <>
-      {slots ? slots.actions : <div className="st-actions"><button type="button" className="st-btn" id="med-pdf" onClick={() => exportMedPdf(r, name, scale)}>Export PDF report</button></div>}
       {slots ? slots.kpis : <div className="st-kpis">
         <Kpi label="GOR" value={f(r.gor, 2)} sub={`PR ${f(r.performanceRatio, 2)}`} />
         <Kpi label="Steam" value={f(r.steam * 3.6, 1)} unit="t/h" sub={`${f(r.steamDuty / 1000, 2)} MW`} />
@@ -71,24 +70,29 @@ export function MedResults({ r, name, slots }: { r: MedResult; name: string; slo
       </div>}
       <Banner warnings={warns.length} balancePct={bal.energyPct} />
       {warns.length > 0 && <ul className="st-warns" role="status">{warns.map(w => <li key={w}>{w}</li>)}</ul>}
-      {slots?.extra}
-      <section className="st-card"><div className="st-card-head"><h2>Flow diagram</h2><DiagramExport name={name} /></div><Diagram r={r} /></section>
-      <section className="st-card"><h2>Temperature profile</h2>
-        <LineChart labels={r.effects.map(e => e.i)} xLabel="Effect" series={[
-          { name: 'Heating vapor condenses', cls: 'l-tc', values: r.effects.map(e => e.tc) },
-          { name: 'Brine boils', cls: 'l-tb', values: r.effects.map(e => e.tb) },
-          { name: 'Vapor leaves', cls: 'l-tv', values: r.effects.map(e => e.tv) },
-        ]} />
-      </section>
-      <section className="st-card"><h2>Effects</h2>
-        <div className="st-table"><table>
+      <Panes id={slots ? 'tvc' : 'med'} actions={slots ? slots.actions : <button type="button" className="st-btn" id="med-pdf" onClick={() => exportMedPdf(r, name, scale)}>Export PDF report</button>} panes={[
+        { id: 'flow', label: 'Flowsheet', node: <>{slots?.extra}<section className="st-card"><div className="st-card-head"><h2>Flow diagram</h2><DiagramExport name={name} /></div><Diagram r={r} /></section></> },
+        { id: 'profile', label: 'Profiles', node: (
+          <section className="st-card"><h2>Temperature profile</h2>
+            <LineChart labels={r.effects.map(e => e.i)} xLabel="Effect" series={[
+              { name: 'Heating vapor condenses', cls: 'l-tc', values: r.effects.map(e => e.tc) },
+              { name: 'Brine boils', cls: 'l-tb', values: r.effects.map(e => e.tb) },
+              { name: 'Vapor leaves', cls: 'l-tv', values: r.effects.map(e => e.tv) },
+            ]} />
+          </section>) },
+        { id: 'tables', label: 'Tables', node: <>
+          <section className="st-card"><h2>Effects</h2>
+            <div className="st-table"><table>
           <thead><tr><th>Effect</th><th>Vapor °C</th><th>Brine °C</th><th>BPE K</th><th>Heating °C</th><th>ΔT K</th><th>Feed kg/s</th><th>Brine out kg/s</th><th>Salinity g/kg</th><th>Vapor kg/s</th><th>Duty kW</th><th>U kW/m²K</th><th>Area m²</th></tr></thead>
           <tbody>{r.effects.map(e => <tr key={e.i}><td>{e.i}</td><td>{f(e.tv)}</td><td>{f(e.tb)}</td><td>{f(e.bpe, 2)}</td><td>{f(e.tc)}</td><td>{f(e.dt, 2)}</td><td>{f(e.feed, 2)}</td><td>{f(e.brineOut, 2)}</td><td>{f(e.salinity * 1000)}</td><td>{f(e.vapor, 3)}</td><td>{f(e.duty, 0)}</td><td>{f(e.u, 2)}</td><td>{f(e.area, 0)}</td></tr>)}
             <tr className="tot"><td colSpan={9}>Final condenser, {f(r.condenser.tc)} °C, LMTD {f(r.condenser.lmtd, 2)} K</td><td /><td>{f(r.condenser.duty, 0)}</td><td>{f(r.condenser.u, 2)}</td><td>{f(r.condenser.area, 0)}</td></tr>
-          </tbody></table></div>
-      </section>
-      {!slots && <section className="st-card"><h2>Plant balance</h2><BalanceChips {...bal} basis="steam and cooling water in; condensate, distillate, blowdown and rejected water out" /></section>}
-      {slots ? slots.after : <><ScalingCard points={r.effects.map(e => ({ label: `Effect ${e.i}`, tempC: e.tb, salinity: e.salinity }))} labels={r.effects.map(e => e.i)} xLabel="Effect" feedS={r.input.feedS} onResult={setScale} /><MedSweep c={r.input} /></>}
+          </tbody>
+            </table></div>
+          </section>
+          {!slots && <section className="st-card"><h2>Plant balance</h2><BalanceChips {...bal} basis="steam and cooling water in; condensate, distillate, blowdown and rejected water out" /></section>}</> },
+        { id: 'scale', label: 'Scale formation', node: slots ? slots.scale : <ScalingCard points={r.effects.map(e => ({ label: `Effect ${e.i}`, tempC: e.tb, salinity: e.salinity }))} labels={r.effects.map(e => e.i)} xLabel="Effect" feedS={r.input.feedS} onResult={setScale} /> },
+        { id: 'sens', label: 'Sensitivity', node: slots ? slots.sens : <MedSweep c={r.input} /> },
+      ]} />
     </>
   );
 }
@@ -99,36 +103,27 @@ export function MedFields<T extends MedInput>({ med, set }: { med: T; set: <K ex
     <Num label={label} unit={unit} value={med[k] as number} onChange={v => set(k, v as never)} {...extra} />;
   return (
     <>
-        <section className="st-card">
-          <h2>Plant</h2>
+        <Group title="Plant">
           {n('capacity', 'Distillate capacity', 'm³/day')}
           {n('effects', 'Number of effects', '', { step: '1' })}
-          <label className="st-field">Feed arrangement
-            <select value={med.feedMode} onChange={e => set('feedMode', e.target.value as FeedMode)}>
-              <option value="parallel">Parallel feed</option><option value="forward">Forward feed</option>
-            </select>
-            <small>Parallel splits the feed over all effects; forward feeds the first effect only.</small>
-          </label>
-        </section>
-        <section className="st-card">
-          <h2>Temperatures</h2>
+          <Sel label="Feed arrangement" value={med.feedMode} onChange={v => set('feedMode', v as FeedMode)} options={[['parallel', 'Parallel feed'], ['forward', 'Forward feed']]} hint="Parallel splits the feed over all effects; forward feeds the first effect only." />
+        </Group>
+        <Group title="Temperatures">
           {n('steamT', 'Heating steam', '°C')}
           {n('tbt', 'Top brine temperature', '°C')}
           {n('lastVaporT', 'Last effect vapor', '°C')}
           {n('seawaterT', 'Seawater inlet', '°C')}
           {n('coolingOutT', 'Cooling water outlet (= feed)', '°C')}
           {n('lineLoss', 'Loss between effects', 'K', { hint: 'Demister, duct and condensation losses.' })}
-        </section>
-        <section className="st-card">
-          <h2>Salinity</h2>
+        </Group>
+        <Group title="Salinity">
           {n('feedS', 'Seawater salinity', 'g/kg', { scale: 1000 })}
           {n('blowdownS', 'Blowdown salinity limit', 'g/kg', { scale: 1000, hint: 'Sets the feed flow through the salt balance.' })}
-        </section>
-        <section className="st-card">
-          <h2>Heat transfer coefficients</h2>
+        </Group>
+        <Group title="Heat transfer coefficients">
           <Num label="U, effects" unit="kW/m²K" value={med.uEffect} optional onChange={v => set('uEffect', v)} hint="Empty uses the El-Dessouky and Ettouney correlation." />
           <Num label="U, final condenser" unit="kW/m²K" value={med.uCondenser} optional onChange={v => set('uCondenser', v)} />
-        </section>
+        </Group>
     </>
   );
 }
@@ -139,14 +134,9 @@ export default function MedView({ med, name, onChange, canEdit = true }: { med: 
     try { return { r: solveMed(med) }; } catch (e) { if (e instanceof MedError || e instanceof RangeError) return { error: e.message }; throw e; }
   }, [med]);
   return (
-    <div className="st-split">
-      <fieldset className="st-inputs" disabled={!canEdit}>
-        <MedFields med={med} set={set} />
-        <ResetButton current={med} defaults={DEFAULT_MED} onChange={onChange} />
-      </fieldset>
-      <div className="st-results">
-        {'error' in out ? <div className="st-error-card" role="alert"><h2>This design cannot be calculated</h2><p>{out.error}</p></div> : <MedResults r={out.r} name={name} />}
-      </div>
-    </div>
+    <Workspace canEdit={canEdit} inputs={<MedFields med={med} set={set} />} reset={<ResetButton current={med} defaults={DEFAULT_MED} onChange={onChange} />}
+      status={'error' in out ? { error: out.error } : { balance: out.r.balance, warnings: out.r.warnings.length }}>
+      {'error' in out ? <div className="st-error-card" role="alert"><h2>This design cannot be calculated</h2><p>{out.error}</p></div> : <MedResults r={out.r} name={name} />}
+    </Workspace>
   );
 }
