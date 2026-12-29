@@ -1,35 +1,10 @@
 'use client';
 import { useMemo, type ReactNode } from 'react';
 import { exportMedPdf } from './report.ts';
-import { Kpi, Num, fmt } from '../ui.tsx';
+import { Banner, BalanceChips, Kpi, LineChart, Num, fmt } from '../ui.tsx';
 import { DEFAULT_MED, MedError, solveMed, type FeedMode, type MedInput, type MedResult } from './model.ts';
 
 const f = fmt;
-
-function Profile({ r }: { r: MedResult }) {
-  const W = 560, H = 230, L = 44, R = 12, T = 12, B = 34;
-  const n = r.effects.length;
-  const tc = [...r.effects.map(e => e.tc)], tb = r.effects.map(e => e.tb), tv = r.effects.map(e => e.tv);
-  const all = [...tc, ...tb, ...tv, r.condenser.tc, r.input.seawaterT];
-  const lo = Math.floor(Math.min(...all) / 5) * 5 - 5, hi = Math.ceil(Math.max(...all) / 5) * 5;
-  const x = (i: number) => L + (n === 1 ? 0 : (i / (n)) * (W - L - R));
-  const y = (t: number) => T + (1 - (t - lo) / (hi - lo)) * (H - T - B);
-  const path = (v: number[]) => v.map((t, i) => `${i ? 'L' : 'M'}${x(i + 0.5).toFixed(1)},${y(t).toFixed(1)}`).join(' ');
-  const ticks: number[] = []; for (let t = lo; t <= hi; t += 5) ticks.push(t);
-  return (
-    <figure className="st-chart">
-      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Temperature profile by effect">
-        {ticks.map(t => <g key={t}><line x1={L} x2={W - R} y1={y(t)} y2={y(t)} className="grid" /><text x={L - 6} y={y(t) + 4} textAnchor="end">{t}</text></g>)}
-        {r.effects.map((e, i) => <text key={e.i} x={x(i + 0.5)} y={H - 14} textAnchor="middle">{e.i}</text>)}
-        <text x={(L + W - R) / 2} y={H - 1} textAnchor="middle" className="axis">Effect</text>
-        <text x={12} y={(T + H - B) / 2} transform={`rotate(-90 12 ${(T + H - B) / 2})`} textAnchor="middle" className="axis">°C</text>
-        <path d={path(tc)} className="l-tc" /><path d={path(tb)} className="l-tb" /><path d={path(tv)} className="l-tv" />
-        {r.effects.map((e, i) => <g key={e.i}><circle cx={x(i + 0.5)} cy={y(e.tc)} r="3" className="l-tc" /><circle cx={x(i + 0.5)} cy={y(e.tb)} r="3" className="l-tb" /><circle cx={x(i + 0.5)} cy={y(e.tv)} r="3" className="l-tv" /></g>)}
-      </svg>
-      <figcaption><i className="sw tc" />Heating vapor condenses <i className="sw tb" />Brine boils <i className="sw tv" />Vapor leaves</figcaption>
-    </figure>
-  );
-}
 
 /** Schematic, not to scale: heating steam into effect 1, vapor cascade, brine cascade, final condenser and the feed split. */
 function Diagram({ r }: { r: MedResult }) {
@@ -38,7 +13,7 @@ function Diagram({ r }: { r: MedResult }) {
   const cx = (i: number) => left + i * (bw + gap) + bw / 2;
   const condX = left + n * (bw + gap) + 20;
   return (
-    <div className="st-diagram" tabIndex={0} aria-label="MED flow diagram">
+    <><div className="st-diagram" tabIndex={0} aria-label="MED flow diagram">
       <svg viewBox={`0 0 ${W} ${H}`} style={{ minWidth: Math.min(W, 900) }} role="img" aria-label="MED schematic">
         <defs><marker id="ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 8 4 0 8z" fill="#33566f" /></marker></defs>
         <text x={4} y={top - 24} className="lbl b">Steam</text>
@@ -63,13 +38,13 @@ function Diagram({ r }: { r: MedResult }) {
         <text x={condX + 43} y={top + 28} textAnchor="middle" className="lbl">{f(r.condenser.tc)} °C</text>
         <text x={condX + 43} y={top + 43} textAnchor="middle" className="lbl mute">{f(r.condenser.area, 0)} m²</text>
         <path d={`M${condX + 86} ${top + 20} h44`} className="pipe sea" markerEnd="url(#ah)" /><text x={condX + 90} y={top + 12} className="lbl mute">Sea {f(r.cooling, 0)} kg/s</text>
-        <path d={`M${condX + 30} ${top + 134} V${top + 94}`} className="pipe prod" markerEnd="url(#ah)" />
-        <text x={condX + 30} y={top + 150} textAnchor="middle" className="lbl b">Distillate</text><text x={condX + 30} y={top + 164} textAnchor="middle" className="lbl mute">{f(r.distillate, 2)} kg/s</text>
-        <path d={`M${cx(n - 1) + bw / 2} ${top + 86} H${condX + 130} V${top + 134}`} className="pipe brine" markerEnd="url(#ah)" />
-        <text x={condX + 130} y={top + 150} textAnchor="middle" className="lbl b">Blowdown</text><text x={condX + 130} y={top + 164} textAnchor="middle" className="lbl mute">{f(r.blowdown, 1)} kg/s · {f(r.blowdownT, 0)} °C</text>
+        <path d={`M${condX + 86} ${top + 62} h40`} className="pipe prod" markerEnd="url(#ah)" />
+        <text x={condX + 90} y={top + 54} className="lbl b">Distillate</text><text x={condX + 90} y={top + 82} className="lbl mute">{f(r.distillate, 2)} kg/s</text>
+        <path d={`M${cx(n - 1) + bw / 2} ${top + 86} h10 V${top + 114} H${condX + 43} V${top + 134}`} className="pipe brine" markerEnd="url(#ah)" />
+        <text x={condX + 43} y={top + 150} textAnchor="middle" className="lbl b">Blowdown</text><text x={condX + 43} y={top + 164} textAnchor="middle" className="lbl mute">{f(r.blowdown, 1)} kg/s · {f(r.blowdownT, 0)} °C</text>
       </svg>
       <figcaption className="st-legend"><i className="sw steam" />Steam <i className="sw vapor" />Vapor <i className="sw brine" />Brine <i className="sw feed" />Feed <i className="sw sea" />Seawater</figcaption>
-    </div>
+    </div><p className="st-hint">Scroll the diagram sideways to see every effect.</p></>
   );
 }
 
@@ -90,10 +65,17 @@ export function MedResults({ r, name, slots }: { r: MedResult; name: string; slo
         <Kpi label="Seawater feed" value={f(r.feed * 3.6, 0)} unit="t/h" sub={`Recovery ${f(r.recovery * 100, 0)} %`} />
         <Kpi label="Cooling seawater" value={f(r.cooling * 3.6, 0)} unit="t/h" sub={`reject ${f(r.coolingReject * 3.6, 0)} t/h`} />
       </div>}
+      <Banner warnings={warns.length} balancePct={bal.energyPct} />
       {warns.length > 0 && <ul className="st-warns" role="status">{warns.map(w => <li key={w}>{w}</li>)}</ul>}
       {slots?.extra}
       <section className="st-card"><h2>Flow diagram</h2><Diagram r={r} /></section>
-      <section className="st-card"><h2>Temperature profile</h2><Profile r={r} /></section>
+      <section className="st-card"><h2>Temperature profile</h2>
+        <LineChart labels={r.effects.map(e => e.i)} xLabel="Effect" series={[
+          { name: 'Heating vapor condenses', cls: 'l-tc', values: r.effects.map(e => e.tc) },
+          { name: 'Brine boils', cls: 'l-tb', values: r.effects.map(e => e.tb) },
+          { name: 'Vapor leaves', cls: 'l-tv', values: r.effects.map(e => e.tv) },
+        ]} />
+      </section>
       <section className="st-card"><h2>Effects</h2>
         <div className="st-table"><table>
           <thead><tr><th>Effect</th><th>Vapor °C</th><th>Brine °C</th><th>BPE K</th><th>Heating °C</th><th>ΔT K</th><th>Feed kg/s</th><th>Brine out kg/s</th><th>Salinity g/kg</th><th>Vapor kg/s</th><th>Duty kW</th><th>U kW/m²K</th><th>Area m²</th></tr></thead>
@@ -101,14 +83,7 @@ export function MedResults({ r, name, slots }: { r: MedResult; name: string; slo
             <tr className="tot"><td colSpan={9}>Final condenser, {f(r.condenser.tc)} °C, LMTD {f(r.condenser.lmtd, 2)} K</td><td /><td>{f(r.condenser.duty, 0)}</td><td>{f(r.condenser.u, 2)}</td><td>{f(r.condenser.area, 0)}</td></tr>
           </tbody></table></div>
       </section>
-      {!slots && <section className="st-card"><h2>Plant balance</h2>
-        <p className="st-note">Whole plant, including steam, cooling water, distillate and blowdown. A correct model closes to rounding error.</p>
-        <div className="st-table"><table><tbody>
-          <tr><td>Mass</td><td>{bal.mass.toExponential(1)} kg/s</td></tr>
-          <tr><td>Salt</td><td>{bal.salt.toExponential(1)} kg/s</td></tr>
-          <tr><td>Energy</td><td>{bal.energy.toExponential(1)} kW ({bal.energyPct.toExponential(1)} % of heat input)</td></tr>
-        </tbody></table></div>
-      </section>}
+      {!slots && <section className="st-card"><h2>Plant balance</h2><BalanceChips {...bal} basis="steam and cooling water in; condensate, distillate, blowdown and rejected water out" /></section>}
     </>
   );
 }

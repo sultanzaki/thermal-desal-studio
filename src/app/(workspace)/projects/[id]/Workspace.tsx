@@ -27,7 +27,6 @@ type Status = { kind: 'saved' | 'dirty' | 'saving' | 'error'; text: string };
 const AUTOSAVE_MS = 20_000;
 const svg = (d: string) => <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{d.split('|').map((x, i) => <path key={i} d={x} />)}</svg>;
 const ico = { share: svg('M16 11a3 3 0 100-6 3 3 0 000 6z|M8 13a3 3 0 100-6 3 3 0 000 6z|M2.5 19c.6-2.6 2.8-4 5.5-4s4.9 1.4 5.5 4|M14 15.2c.7-.2 1.5-.3 2-.3 2.7 0 4.9 1.4 5.5 4'), history: svg('M4 12a8 8 0 108-8 8 8 0 00-5.7 2.4L4 8.5|M4 4v4.5h4.5|M12 8v4.3l2.8 1.7') };
-const COLORS = { saved: '#5d7387', saving: '#5d7387', dirty: '#a65f00', error: '#b3261e' };
 
 export default function Workspace({ id, name, revision, data, role, owner, meId }: Props) {
   const canEdit = role !== 'viewer';
@@ -113,22 +112,22 @@ export default function Workspace({ id, name, revision, data, role, owner, meId 
 
   const headerExtra = useMemo(() => (
     <>
-      <span role="status" aria-live="polite" data-testid="save-status" data-kind={status.kind} style={{ color: COLORS[status.kind] }}>{status.text}</span>
-      {role === 'owner' && <button className="button small" id="share-open" onClick={() => setShare(true)}>{ico.share}Share</button>}
-      {!canEdit && <button className={`button small ${copying ? 'is-busy' : ''}`} id="save-copy" onClick={saveCopy} disabled={copying}>{copying ? 'Copying…' : 'Save a copy'}</button>}
-      <button className="button small" id="history-open" onClick={() => setHistory(true)}>{ico.history}History</button>
-      <button className="button small ghost" id="close-project" onClick={closeProject} disabled={closing}>{closing ? 'Closing…' : 'Close project'}</button>
+      <span className="st-state" role="status" aria-live="polite" data-testid="save-status" data-kind={status.kind}>{status.text}</span>
+      {role === 'owner' && <button className="st-btn d-only" id="share-open" onClick={() => setShare(true)}>{ico.share}Share</button>}
+      {!canEdit && <button className="st-btn d-only" id="save-copy" onClick={saveCopy} disabled={copying}>{copying ? 'Copying…' : 'Save a copy'}</button>}
+      <button className="st-btn d-only" id="history-open" onClick={() => setHistory(true)}>{ico.history}History</button>
+      <button className="st-btn ghost d-only" id="close-project" onClick={closeProject} disabled={closing}>{closing ? 'Closing…' : 'Close project'}</button>
     </>
     // eslint-disable-next-line react-hooks/exhaustive-deps
   ), [status, closing, role, copying]);
 
   const menuExtra = useMemo(() => (
     <>
-      <span role="status" className="m-only">{status.text}</span>
-      {role === 'owner' && <button role="menuitem" className="m-only" onClick={() => setShare(true)}>Share…</button>}
-      {!canEdit && <button role="menuitem" className="m-only" onClick={saveCopy} disabled={copying}>Save a copy</button>}
-      <button role="menuitem" className="m-only" onClick={() => setHistory(true)}>Version history</button>
-      <button role="menuitem" className="m-only" onClick={closeProject} disabled={closing}>{closing ? 'Closing…' : 'Close project'}</button>
+      <span role="status">{status.text}</span>
+      {role === 'owner' && <button role="menuitem" onClick={() => setShare(true)}>Share…</button>}
+      {!canEdit && <button role="menuitem" onClick={saveCopy} disabled={copying}>Save a copy</button>}
+      <button role="menuitem" onClick={() => setHistory(true)}>Version history</button>
+      <button role="menuitem" onClick={closeProject} disabled={closing}>{closing ? 'Closing…' : 'Close project'}</button>
     </>
     // eslint-disable-next-line react-hooks/exhaustive-deps
   ), [status, closing, role, copying]);

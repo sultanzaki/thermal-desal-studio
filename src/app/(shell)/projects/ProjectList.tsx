@@ -1,4 +1,5 @@
 'use client';
+import ProcessThumb from '@/components/ProcessThumb.tsx';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { api, toast } from '@/lib/client.ts';
 import Menu from '@/components/Menu.tsx';
@@ -61,7 +62,7 @@ export default function ProjectList({ initial, meId }: { initial: ProjectItem[];
 
   const row = (p: ProjectItem) => (
     <article key={p.id} className={`proj ${p.status === 'open' ? 'live' : ''} ${fresh === p.id ? 'is-new' : ''} ${leaving === p.id ? 'is-leaving' : ''}`}>
-      <div className="proj-badge" aria-hidden="true">{proc(p)}</div>
+      <ProcessThumb process={p.process} label={proc(p)} />
       <div className="proj-main">
         <div className="proj-title"><h3>{p.name}</h3>{p.role === 'owner'
           ? <span className={`pill ${p.status === 'open' ? 'live' : ''}`}>{p.status === 'open' ? 'In progress' : 'Closed'}</span>

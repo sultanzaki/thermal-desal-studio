@@ -1,6 +1,6 @@
 'use client';
 import { useMemo } from 'react';
-import { Kpi, Num, fmt } from '../ui.tsx';
+import { Banner, BalanceChips, Kpi, Num, fmt } from '../ui.tsx';
 import { DEFAULT_MVC, MvcError, solveMvc, type MvcInput, type MvcResult } from './model.ts';
 import { exportMvcPdf } from './report.ts';
 
@@ -59,6 +59,7 @@ export function MvcResults({ r, name }: { r: MvcResult; name: string }) {
         <Kpi label="Heat transfer area" value={f(r.totalArea, 0)} unit="m²" sub={`${f(r.specificArea, 2)} m² per m³/day`} />
         <Kpi label="Feed" value={f(r.feed * 3.6, 1)} unit="t/h" sub={`recovery ${f(r.recovery * 100, 0)} %`} />
       </div>
+      <Banner warnings={r.warnings.length} balancePct={b.energyPct} />
       {r.warnings.length > 0 && <ul className="st-warns" role="status">{r.warnings.map(w => <li key={w}>{w}</li>)}</ul>}
       <section className="st-card"><h2>Flow diagram</h2><Diagram r={r} /></section>
       <section className="st-card"><h2>Heat exchangers</h2>
@@ -76,14 +77,7 @@ export function MvcResults({ r, name }: { r: MvcResult; name: string }) {
           <tr><td>Specific work</td><td>{f(r.specificWork, 1)} kJ/kg vapor</td></tr>
         </tbody></table></div>
       </section>
-      <section className="st-card"><h2>Plant balance</h2>
-        <p className="st-note">Feed and shaft work in; products out. A correct model closes to rounding error.</p>
-        <div className="st-table"><table><tbody>
-          <tr><td>Mass</td><td>{b.mass.toExponential(1)} kg/s</td></tr>
-          <tr><td>Salt</td><td>{b.salt.toExponential(1)} kg/s</td></tr>
-          <tr><td>Energy</td><td>{b.energy.toExponential(1)} kW ({b.energyPct.toExponential(1)} % of shaft power)</td></tr>
-        </tbody></table></div>
-      </section>
+      <section className="st-card"><h2>Plant balance</h2><BalanceChips {...b} basis="feed and shaft work in; distillate and blowdown out" /></section>
     </>
   );
 }

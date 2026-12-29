@@ -1,19 +1,19 @@
 'use client';
 import { useMemo } from 'react';
-import { Kpi, LineChart, Num, fmt as f } from '../ui.tsx';
+import { Banner, BalanceChips, Kpi, LineChart, Num, fmt as f } from '../ui.tsx';
 import { exportMsfPdf } from './report.ts';
 import { DEFAULT_MSF, MsfError, solveMsf, type MsfInput, type MsfResult } from './model.ts';
 
 /** Schematic, not to scale: brine heater, flashing stages with their tube bundles, recycle loop and the plant streams. */
 function Diagram({ r }: { r: MsfResult }) {
   const n = r.stages.length, cell = Math.max(24, Math.min(40, 640 / n)), left = 150, top = 70, bh = 64;
-  const rec = r.input.recoveryStages, endX = left + n * cell, infoX = endX + 34;
-  const W = infoX + 210, H = 270;
+  const rec = r.input.recoveryStages, endX = left + n * cell;
+  const W = endX + 70, H = 205;
   const x0 = (i: number) => left + i * cell;
   const label = (i: number) => n <= 12 || i === 0 || i === n - 1 || (i + 1) % 5 === 0;
   return (
     <div className="st-diagram" tabIndex={0} aria-label="MSF flow diagram">
-      <svg viewBox={`0 0 ${W} ${H}`} style={{ minWidth: Math.min(W, 860) }} role="img" aria-label="MSF schematic">
+      <svg viewBox={`0 0 ${W} ${H}`} style={{ minWidth: Math.min(W, 760) }} role="img" aria-label="MSF schematic">
         <defs><marker id="ah2" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 8 4 0 8z" fill="#33566f" /></marker></defs>
         <rect x={6} y={top} width={112} height={bh} rx="7" className="unit" />
         <text x={62} y={top + 16} textAnchor="middle" className="lbl b">Brine heater</text>
@@ -38,12 +38,11 @@ function Diagram({ r }: { r: MsfResult }) {
         <text x={left} y={top + bh + 34} className="lbl mute">Recycle brine through the recovery tubes, cold end to hot end</text>
         <path d={`M${endX + 2} ${top + 34} H${endX + 26}`} className="pipe brine" markerEnd="url(#ah2)" />
         <path d={`M${x0(n - 2) + cell / 2} ${top + bh + 2} V${top + bh + 44}`} className="pipe prod" markerEnd="url(#ah2)" />
-        <text x={infoX} y={top + 2} className="lbl b">Streams</text>
-        {[
+      </svg>
+      <div className="st-streams">{[
           ['Seawater in', `${f(r.cooling, 0)} kg/s at ${r.input.seawaterT} °C`], ['Makeup', `${f(r.feed, 0)} kg/s at ${r.input.feedT} °C`], ['Reject seawater', `${f(r.coolingReject, 0)} kg/s`],
           ['Recycle brine', `${f(r.recycle, 0)} kg/s, ${f(r.recycleS * 1000, 0)} g/kg`], ['Distillate', `${f(r.distillate, 1)} kg/s`], ['Blowdown', `${f(r.blowdown, 1)} kg/s at ${f(r.blowdownT, 0)} °C`],
-        ].map(([k, v], i) => <g key={k}><text x={infoX} y={top + 22 + i * 30} className="lbl mute">{k}</text><text x={infoX} y={top + 36 + i * 30} className="lbl">{v}</text></g>)}
-      </svg>
+        ].map(([k, v]) => <div key={k}><span>{k}</span><b>{v}</b></div>)}</div>
       <figcaption className="st-legend"><i className="sw steam" />Steam <i className="sw brine" />Brine <i className="sw feed" />Recycle <i className="sw tube-rec" />Recovery tubes <i className="sw tube-rej" />Reject tubes <i className="sw prod" />Distillate</figcaption>
     </div>
   );
@@ -63,6 +62,7 @@ export function MsfResults({ r, name }: { r: MsfResult; name: string }) {
         <Kpi label="Recycle brine" value={f(r.recycle * 3.6, 0)} unit="t/h" sub={`${f(r.recycleRatio, 1)} × distillate`} />
         <Kpi label="Seawater" value={f(r.cooling * 3.6, 0)} unit="t/h" sub={`makeup ${f(r.feed * 3.6, 0)}, reject ${f(r.coolingReject * 3.6, 0)} t/h`} />
       </div>
+      <Banner warnings={r.warnings.length} balancePct={bal.energyPct} />
       {r.warnings.length > 0 && <ul className="st-warns" role="status">{r.warnings.map(w => <li key={w}>{w}</li>)}</ul>}
       <section className="st-card"><h2>Flow diagram</h2><Diagram r={r} /></section>
       <section className="st-card"><h2>Temperature profile</h2>
@@ -79,14 +79,7 @@ export function MsfResults({ r, name }: { r: MsfResult; name: string }) {
             <tr className="tot"><td colSpan={10}>Brine heater, steam {r.input.steamT} °C</td><td>{f(r.heater.duty, 0)}</td><td>{f(r.heater.tin)}</td><td>{f(r.heater.tout)}</td><td>{f(r.heater.lmtd, 2)}</td><td>{f(r.heater.u, 2)}</td><td>{f(r.heater.area, 0)}</td></tr>
           </tbody></table></div>
       </section>
-      <section className="st-card"><h2>Plant balance</h2>
-        <p className="st-note">Whole plant: steam and cooling seawater in; condensate, distillate, blowdown and rejected seawater out. A correct model closes to rounding error.</p>
-        <div className="st-table"><table><tbody>
-          <tr><td>Mass</td><td>{bal.mass.toExponential(1)} kg/s</td></tr>
-          <tr><td>Salt</td><td>{bal.salt.toExponential(1)} kg/s</td></tr>
-          <tr><td>Energy</td><td>{bal.energy.toExponential(1)} kW ({bal.energyPct.toExponential(1)} % of heat input)</td></tr>
-        </tbody></table></div>
-      </section>
+      <section className="st-card"><h2>Plant balance</h2><BalanceChips {...bal} basis="steam and cooling seawater in; condensate, distillate, blowdown and rejected seawater out" /></section>
     </>
   );
 }

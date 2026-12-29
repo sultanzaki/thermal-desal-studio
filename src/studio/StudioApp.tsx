@@ -2,6 +2,7 @@
 import { useImperativeHandle, useRef, useState, type ReactNode, type Ref } from 'react';
 import { PROCESSES, PROCESS_KINDS, normalizeConfig, validateConfig, type ProcessKind, type ProjectPayload, type StudioConfig } from './model.ts';
 import MedView from './med/MedView.tsx';
+import { PROCESS_ICON } from './ui.tsx';
 import CompareView from './CompareView.tsx';
 import MsfView from './msf/MsfView.tsx';
 import MvcView from './mvc/MvcView.tsx';
@@ -37,18 +38,23 @@ export default function StudioApp({ project, onChange, onSave, headerExtra, menu
   return (
     <div className="studio">
       <header className="st-head">
-        <button type="button" className="st-crumb" onClick={onExit}>Projects</button><span>/</span><b>{c.name}</b>
+        <button type="button" className="st-crumb" onClick={onExit}>Projects</button><span className="st-sep">/</span><b>{c.name}</b>
         <span className="st-push" />{headerExtra}
         {!readOnly && <button type="button" className="st-btn primary" onClick={save} disabled={!unsaved}>Save</button>}
-        <details className="st-more"><summary aria-label="More actions">⋯</summary><div>{menuExtra}</div></details>
+        <details className="st-more"><summary aria-label="More actions"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></summary><div>{menuExtra}</div></details>
       </header>
-      <nav className="st-tabs" aria-label="Process">
-        {PROCESS_KINDS.map((k: ProcessKind) => (
-          <button key={k} type="button" aria-current={!compare && c.process === k} className={!compare && c.process === k ? 'on' : ''} disabled={readOnly && c.process !== k} onClick={() => { setCompare(false); patch({ process: k }); }}>
-            <b>{PROCESSES[k].label}</b><span>{PROCESSES[k].long}</span>{!PROCESSES[k].ready && <i>soon</i>}
-          </button>
-        ))}
-        <button type="button" id="tab-compare" aria-current={compare} className={`cmp ${compare ? 'on' : ''}`} onClick={() => setCompare(true)}><b>Compare</b><span>All processes</span></button>
+      <nav className="st-tabs" aria-label="Process" role="tablist">
+        {PROCESS_KINDS.map((k: ProcessKind) => {
+          const on = !compare && c.process === k;
+          return (
+            <button key={k} type="button" role="tab" aria-selected={on} className={on ? 'on' : ''} disabled={readOnly && c.process !== k} onClick={() => { setCompare(false); patch({ process: k }); }}>
+              <span className="glyph">{PROCESS_ICON[k]}</span><span className="txt"><b>{PROCESSES[k].label}</b><span className="sub">{PROCESSES[k].long}</span></span>
+            </button>
+          );
+        })}
+        <button type="button" role="tab" id="tab-compare" aria-selected={compare} className={`cmp ${compare ? 'on' : ''}`} onClick={() => setCompare(true)}>
+          <span className="glyph">{PROCESS_ICON.compare}</span><span className="txt"><b>Compare</b><span className="sub">All processes</span></span>
+        </button>
       </nav>
       <main className="st-main">
         {error && <p className="st-error" role="alert">{error}</p>}

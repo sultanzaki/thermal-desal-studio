@@ -11,12 +11,13 @@ const f = fmt;
 function Bars({ rows, pick, unit, d = 1 }: { rows: CompareRow[]; pick: (r: CompareRow) => number | null; unit: string; d?: number }) {
   const vals = rows.map(r => (r.ok ? pick(r) : null));
   const max = Math.max(...vals.map(v => v ?? 0), 1e-9);
+  const best = Math.min(...vals.filter((v): v is number => v !== null));
   return (
     <div className="st-bars">
       {rows.map((r, i) => (
-        <div key={r.process} className="st-bar"><span>{PROCESSES[r.process].label}</span>
+        <div key={r.process} className={`st-bar ${vals[i] !== null && vals[i] === best ? 'best' : ''}`}><span>{PROCESSES[r.process].label}</span>
           <div>{vals[i] === null ? <em>{r.ok ? 'n/a' : 'not calculated'}</em> : <i style={{ width: `${Math.max(2, (vals[i]! / max) * 100)}%` }} />}</div>
-          <b>{vals[i] === null ? '' : `${f(vals[i]!, d)} ${unit}`}</b></div>
+          <b>{vals[i] === null ? '' : `${f(vals[i]!, d)} ${unit}`}{vals[i] !== null && vals[i] === best && <em className="st-best">lowest</em>}</b></div>
       ))}
     </div>
   );
