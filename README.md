@@ -34,4 +34,4 @@ Buka `/setup` untuk membuat administrator pertama.
 | `src/lib` | Auth, sesi, project, versi, berbagi, akses, database |
 | `src/studio` | Model dokumen project dan halaman kerja; engine tiap proses ditambahkan di sini |
 | `supabase/migrations` | Skema database |
-| `tests` | Tes layanan dan E2E browser |
+| `tests` | Tes layanan dan E2E browser | Tab **Compare** membandingkan keempat proses dan ada kerangka validasi: [docs/VALIDATION.md](docs/VALIDATION.md).

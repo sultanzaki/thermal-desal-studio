@@ -50,3 +50,6 @@
 .st-diagram .tube.rec{fill:#197fae}.st-diagram .tube.rej{fill:#4cc5f4}.sw.tube-rec{background:#197fae}.sw.tube-rej{background:#4cc5f4}
 .sw.l-tb{background:#197fae}.sw.l-tc{background:#d9534f}.sw.l-tv{background:#2e9e6b}
 .sw.prod{background:#33566f}
+.st-bars{display:grid;gap:8px}.st-bar{display:grid;grid-template-columns:48px minmax(0,1fr) 150px;gap:10px;align-items:center;font-size:13px}
+.st-bar>div{background:#eef4fa;border-radius:4px;height:16px;position:relative}.st-bar i{display:block;height:100%;background:#197fae;border-radius:4px}.st-bar em{font-size:12px;color:#60717e;padding-left:6px}.st-bar b{text-align:right}
+.st-cell-err{color:#8a1f11}.st-tabs .cmp{border-left:1px solid #d3e0ec}

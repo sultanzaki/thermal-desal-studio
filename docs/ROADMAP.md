@@ -22,9 +22,9 @@ Engine, UI, dan report PDF ada untuk brine recirculation. Rincian dan keterbatas
 ## Fase 4: MVC dan TVC: selesai (versi pertama)
 Properti uap panas lanjut IF97, ejektor, MVC satu efek dan MED-TVC, dengan UI dan report. Rincian dan keterbatasan: [MVC_TVC_BASIS.md](MVC_TVC_BASIS.md). Sisa: MVC multi-efek, perilaku off-design ejektor, desuperheater, pembandingan dengan data plant.
 
-## Fase 5: pembanding dan validasi
-- Pembandingan skenario lintas proses (GOR, energi, biaya per m³).
-- Validasi terhadap data plant atau proyeksi pabrikan; kriteria lulus disepakati sebelum mulai.
+## Fase 5: pembanding dan validasi: pembanding selesai, validasi menunggu data
+- Pembandingan lintas proses (GOR, panas, listrik, biaya energi, luas) selesai, dengan UI dan PDF.
+- Kerangka validasi selesai (`npm run validate`); belum ada benchmark karena data plant atau proyeksi pabrikan belum tersedia. Lihat [VALIDATION.md](VALIDATION.md).
 
 ## Yang bisa dibawa dari RO Studio bila diperlukan
 Kerangka diagram alir (kamera zoom/pan, pipa menerus bersudut tajam, hop dan junction, detail menurut zoom, penelusuran stream), kerangka report PDF, dan tabel stream berada di repo sultanzaki/ro-zekindo dan dapat disalin setelah engine pertama ada.

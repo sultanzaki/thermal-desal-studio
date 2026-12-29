@@ -2,6 +2,7 @@
 import { useImperativeHandle, useRef, useState, type ReactNode, type Ref } from 'react';
 import { PROCESSES, PROCESS_KINDS, normalizeConfig, validateConfig, type ProcessKind, type ProjectPayload, type StudioConfig } from './model.ts';
 import MedView from './med/MedView.tsx';
+import CompareView from './CompareView.tsx';
 import MsfView from './msf/MsfView.tsx';
 import MvcView from './mvc/MvcView.tsx';
 import TvcView from './tvc/TvcView.tsx';
@@ -28,6 +29,7 @@ export default function StudioApp({ project, onChange, onSave, headerExtra, menu
   const [c, setC] = useState<StudioConfig>(() => normalizeConfig((project.config ?? {}) as Partial<StudioConfig>));
   const rest = useRef(Object.fromEntries(Object.entries(project).filter(([k]) => k !== 'config' && k !== 'schema')));
   const [error, setError] = useState('');
+  const [compare, setCompare] = useState(false);
   const payload = (): ProjectPayload => { validateConfig(c); return JSON.parse(JSON.stringify({ ...rest.current, schema: 1, config: c })); };
   useImperativeHandle(handleRef, () => ({ getPayload: payload }));
   const patch = (p: Partial<StudioConfig>) => { setC(prev => ({ ...prev, ...p })); onChange(); };
@@ -42,14 +44,16 @@ export default function StudioApp({ project, onChange, onSave, headerExtra, menu
       </header>
       <nav className="st-tabs" aria-label="Process">
         {PROCESS_KINDS.map((k: ProcessKind) => (
-          <button key={k} type="button" aria-current={c.process === k} className={c.process === k ? 'on' : ''} disabled={readOnly && c.process !== k} onClick={() => patch({ process: k })}>
+          <button key={k} type="button" aria-current={!compare && c.process === k} className={!compare && c.process === k ? 'on' : ''} disabled={readOnly && c.process !== k} onClick={() => { setCompare(false); patch({ process: k }); }}>
             <b>{PROCESSES[k].label}</b><span>{PROCESSES[k].long}</span>{!PROCESSES[k].ready && <i>soon</i>}
           </button>
         ))}
+        <button type="button" id="tab-compare" aria-current={compare} className={`cmp ${compare ? 'on' : ''}`} onClick={() => setCompare(true)}><b>Compare</b><span>All processes</span></button>
       </nav>
       <main className="st-main">
         {error && <p className="st-error" role="alert">{error}</p>}
-        {c.process === 'med'
+        {compare ? <CompareView cfg={c} name={c.name} canEdit={!readOnly} onChange={x => patch({ compare: x })} />
+        : c.process === 'med'
           ? <MedView med={c.med} name={c.name} canEdit={!readOnly} onChange={(m: MedInput) => patch({ med: m })} />
           : c.process === 'msf'
             ? <MsfView msf={c.msf} name={c.name} canEdit={!readOnly} onChange={(m: MsfInput) => patch({ msf: m })} />

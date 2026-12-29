@@ -15,7 +15,8 @@
     "db:migrate": "node --experimental-strip-types scripts/migrate.ts",
     "admin:create": "node --experimental-strip-types scripts/create-admin.ts",
     "test": "node --test tests/*.test.ts tests/*.test.mjs",
-    "e2e": "bash scripts/e2e.sh"
+    "e2e": "bash scripts/e2e.sh",
+    "validate": "node --experimental-strip-types scripts/validate.ts"
   },
   "dependencies": {
     "fflate": "^0.8.4",

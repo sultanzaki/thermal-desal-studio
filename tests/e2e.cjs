@@ -68,6 +68,10 @@ const log = m => console.log('•', m);
   assert.ok(/entrainment ratio/i.test(await page.locator('.st-kpis').innerText())); log('MED-TVC design calculates');
   const [dl4] = await Promise.all([page.waitForEvent('download'), page.click('#tvc-pdf')]);
   assert.equal(fs.readFileSync(await dl4.path()).subarray(0, 4).toString(), '%PDF'); assert.match(dl4.suggestedFilename(), /^MED-TVC_Report_Plant_A_\d{8}\.pdf$/); log('MED-TVC PDF downloads');
+  await page.click('#tab-compare'); await page.waitForSelector('#cmp-pdf');
+  assert.equal(await page.locator('.st-table tbody tr').count() >= 4, true); log('comparison shows all processes');
+  const [dl5] = await Promise.all([page.waitForEvent('download'), page.click('#cmp-pdf')]);
+  assert.equal(fs.readFileSync(await dl5.path()).subarray(0, 4).toString(), '%PDF'); assert.match(dl5.suggestedFilename(), /^Comparison_Plant_A_\d{8}\.pdf$/); log('comparison PDF downloads');
   await page.click('.st-tabs button:has-text("MED")');
 
   await page.goto(BASE + '/projects');
