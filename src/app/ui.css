@@ -5,8 +5,8 @@
   --navy:#06284d;--navy-d:#041d38;--blue:#087de0;--blue-d:#0668bb;--cyan:#4cc5f4;
   --canvas:#f3f7fb;--paper:#fff;--line:#d9e7f2;--line-2:#e8f0f7;
   --ink:#0d2b45;--muted:#587087;--amber:#b9822f;--green:#1a8a5c;--bad:#b3261e;
-  --display:Inter,"Segoe UI",Arial,sans-serif;
-  font-family:Inter,"Segoe UI",Arial,sans-serif;color:var(--ink);font-size:15px;line-height:1.55;
+  --display:var(--ui-font);
+  font-family:var(--ui-font);color:var(--ink);font-size:15px;line-height:1.55;
 }
 .ui{background:var(--canvas)}
 .ui a{color:var(--blue-d)}
@@ -90,7 +90,7 @@
 .search input{padding-left:38px}
 .sort{display:flex;gap:8px;align-items:center;margin-left:auto;color:var(--muted);font-size:14px}.sort select{width:auto;padding:8px 32px 8px 12px}
 .ui .group-title{font-size:19px;margin:30px 0 14px}
-.group-title small{font-family:Inter,sans-serif;font-weight:500;font-size:14px;color:var(--muted);margin-left:8px;letter-spacing:0}
+.group-title small{font-family:var(--ui-font);font-weight:500;font-size:14px;color:var(--muted);margin-left:8px;letter-spacing:0}
 .proj{display:grid;grid-template-columns:176px minmax(0,1fr) auto;gap:22px;align-items:center;padding:14px 16px 14px 14px;background:var(--paper);border:1px solid var(--line);border-radius:16px;margin-bottom:10px;transition:border-color .18s,box-shadow .18s}
 .proj:hover{border-color:#a9c6de;box-shadow:0 8px 26px rgba(6,40,77,.07)}
 .proj.live{border-color:#e3cba3;background:linear-gradient(90deg,#fffaf1 0,#fff 38%)}
@@ -148,8 +148,7 @@ dialog.ui-dialog h2{font-size:22px;margin-bottom:8px}.ui-dialog .dlg-sub{color:v
 @keyframes shimmer{0%{background-position:100% 50%}100%{background-position:0 50%}}
 
 /* ---- Sign-in: navy hero, card overlapping its fade (SaaS landing style) ---------------------------- */
-@font-face{font-family:Figtree;src:url(/vendor/fonts/Figtree.woff2) format("woff2");font-weight:300 900;font-display:swap}
-.auth-page{min-height:100vh;display:flex;flex-direction:column;position:relative;isolation:isolate;background:#f4f8fd;font-family:Figtree,Inter,system-ui,sans-serif}
+.auth-page{min-height:100vh;display:flex;flex-direction:column;position:relative;isolation:isolate;background:#f4f8fd;font-family:var(--ui-font)}
 .auth-hero{position:absolute;inset:0 0 auto;height:min(560px,78vh);z-index:-1;overflow:hidden;pointer-events:none;
   background:linear-gradient(to bottom,rgba(52,148,222,0) calc(100% - 260px),rgba(52,148,222,.2) calc(100% - 215px),rgba(84,170,232,.48) calc(100% - 170px),rgba(140,201,242,.76) calc(100% - 125px),rgba(192,225,248,.93) calc(100% - 85px),#e6f2fc calc(100% - 45px),#f4f8fd 100%),linear-gradient(135deg,#031634 0%,#062b58 48%,#0a59a8 100%)}
 .auth-hero b{position:absolute;inset:0;overflow:hidden;-webkit-mask-image:linear-gradient(#000 calc(100% - 260px),transparent calc(100% - 60px));mask-image:linear-gradient(#000 calc(100% - 260px),transparent calc(100% - 60px))}.auth-hero i{position:absolute;will-change:transform}

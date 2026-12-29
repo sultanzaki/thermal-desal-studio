@@ -1,7 +1,7 @@
 /* Self-contained: the calculator route does not load the signed-in area's stylesheet. */
 dialog.hx-dialog{--ink:#0d2b45;--muted:#587087;--line:#d9e7f2;--blue:#087de0;--blue-d:#0668bb;--bad:#b3261e;
   margin:auto;border:0;background:#fff;border-radius:18px;padding:26px;width:min(560px,94vw);max-height:86vh;overflow:auto;color:var(--ink);
-  font:14.5px/1.55 Inter,"Segoe UI",Arial,sans-serif;box-shadow:0 30px 80px rgba(6,40,77,.4)}
+  font:14.5px/1.55 var(--ui-font);box-shadow:0 30px 80px rgba(6,40,77,.4)}
 dialog.hx-dialog::backdrop{background:rgba(4,29,56,.55);backdrop-filter:blur(2px)}
 dialog.hx-dialog[open]{animation:hx-pop .18s ease both}@keyframes hx-pop{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
 .hx-dialog h2{font-size:22px;margin:0 0 6px;font-weight:700;letter-spacing:-.015em}.hx-dialog h3{font-size:19px;margin:14px 0 2px}

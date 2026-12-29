@@ -12,13 +12,13 @@
   --ro-shadow:0 1px 2px rgba(6,40,77,.05),0 10px 28px -14px rgba(6,40,77,.16);
   --ro-shadow-sm:0 1px 2px rgba(6,40,77,.06);
   --sb-w:252px; --sb-w-rail:76px; --topbar-h:68px;
-  --font-body:"Inter","Segoe UI",system-ui,-apple-system,Arial,sans-serif;
-  --font-display:"Plus Jakarta Sans","Inter","Segoe UI",system-ui,sans-serif;
+  --font-body:var(--ui-font);
+  --font-display:var(--ui-font);
   /* keep legacy variables in step with the new palette */
   --brand:var(--ro-blue); --ink:var(--ro-ink); --muted:var(--ro-muted); --line:var(--ro-stroke);
   --selected:var(--ro-tint-2); --bg:var(--ro-canvas); --pale:var(--ro-canvas);
 }
-.ui{--font-body:"Inter","Segoe UI",system-ui,-apple-system,Arial,sans-serif}
+.ui{--font-body:var(--ui-font)}
 
 .app-frame{display:grid;grid-template-columns:var(--sb-w) minmax(0,1fr);height:100dvh;transition:grid-template-columns .22s ease}
 .app-frame.is-collapsed{grid-template-columns:var(--sb-w-rail) minmax(0,1fr)}
