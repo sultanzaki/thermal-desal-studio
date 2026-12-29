@@ -34,7 +34,8 @@ export function validateProjectData(data: unknown): ProjectData {
 
 const summary = (sql: Sql, userId: string) => sql<ProjectSummary[]>`
   select p.id, p.name, p.status, p.revision, p.opened_at, p.closed_at, p.created_at, p.updated_at,
-         p.data->'config'->>'process' as process, (p.data->'config'->'med'->>'capacity')::float8 as capacity, (p.data->'config'->'med'->>'effects')::int as effects,
+         p.data->'config'->>'process' as process, (p.data->'config'->(p.data->'config'->>'process')->>'capacity')::float8 as capacity,
+         coalesce(p.data->'config'->(p.data->'config'->>'process')->>'effects', p.data->'config'->(p.data->'config'->>'process')->>'stages')::int as effects,
          case when p.user_id = ${userId} then 'owner' else m.role end as role,
          coalesce(nullif(o.name, ''), o.email) as owner
   from projects p

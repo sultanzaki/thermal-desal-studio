@@ -69,7 +69,7 @@ export default function ProjectList({ initial, meId }: { initial: ProjectItem[];
         <div className="facts">
           <span><b>{proc(p)}</b><i>Process</i></span>
           <span><b>{n1(p.capacity)} m³/day</b><i>Capacity</i></span>
-          <span><b>{p.effects ?? '—'}</b><i>Effects</i></span>
+          <span><b>{p.effects ?? '—'}</b><i>{p.process === 'msf' ? 'Stages' : 'Effects'}</i></span>
           <span><b><TimeAgo iso={p.updated_at} /></b><i>Last edited</i></span>
           {p.role !== 'owner' && <span><b>{p.owner}</b><i>Shared by</i></span>}
         </div>

@@ -5,7 +5,7 @@ Nama produk masih sementara; ubah di `src/lib/brand.ts`.
 
 ## Status
 
-Kerangka aplikasi sudah jalan: login dan setup admin, manajemen pengguna, project (simpan, riwayat versi, berbagi, salin, impor/ekspor), PostgreSQL dengan migrasi, Docker, CI, dan tes. Halaman kerja (`src/studio/`) baru memuat dokumen project (proses, debit umpan, salinitas, suhu air laut). Fondasi termal (`src/studio/thermo/`: properti air laut dan uap, BPE, pencampuran dan flash dengan neraca tertutup, indikator kinerja) sudah ada dan teruji, lihat [docs/THERMO_BASIS.md](docs/THERMO_BASIS.md). Model **MED** (mode desain, parallel/forward feed) lengkap dengan UI, diagram alir, profil suhu, tabel efek, neraca pabrik, dan report PDF: [docs/MED_BASIS.md](docs/MED_BASIS.md). **MSF, MVC, dan TVC belum ada.**
+Kerangka aplikasi sudah jalan: login dan setup admin, manajemen pengguna, project (simpan, riwayat versi, berbagi, salin, impor/ekspor), PostgreSQL dengan migrasi, Docker, CI, dan tes. Halaman kerja (`src/studio/`) baru memuat dokumen project (proses, debit umpan, salinitas, suhu air laut). Fondasi termal (`src/studio/thermo/`: properti air laut dan uap, BPE, pencampuran dan flash dengan neraca tertutup, indikator kinerja) sudah ada dan teruji, lihat [docs/THERMO_BASIS.md](docs/THERMO_BASIS.md). Model **MED** (mode desain, parallel/forward feed) lengkap dengan UI, diagram alir, profil suhu, tabel efek, neraca pabrik, dan report PDF: [docs/MED_BASIS.md](docs/MED_BASIS.md). Model **MSF** (brine recirculation) dengan UI dan report yang sejenis: [docs/MSF_BASIS.md](docs/MSF_BASIS.md). **MVC dan TVC belum ada.**
 
 Dasar kerangka ini diambil dari proyek RO Studio (sultanzaki/ro-zekindo), tanpa kode perhitungan, monitoring, maupun akses per fitur.
 

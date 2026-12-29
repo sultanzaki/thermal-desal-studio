@@ -1,6 +1,7 @@
 // Browser end-to-end check. Requires a running server (BASE_URL) on a *fresh, migrated* database and SETUP_TOKEN.
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
 const BASE = process.env.BASE_URL || 'http://localhost:3100';
 const SETUP = process.env.SETUP_TOKEN;
 const PW = 'correct horse battery staple';
@@ -40,15 +41,23 @@ const log = m => console.log('•', m);
   await page.reload(); await page.waitForSelector('.st-kpi');
   assert.equal(await page.locator('.st-field:has-text("Distillate capacity") input').inputValue(), '8000'); log('changes persist after reload');
   const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#med-pdf')]);
-  const fs = require('node:fs'); const pdf = fs.readFileSync(await dl.path());
+  const pdf = fs.readFileSync(await dl.path());
   assert.equal(pdf.subarray(0, 4).toString(), '%PDF'); assert.ok(pdf.length > 5000); assert.match(dl.suggestedFilename(), /^MED_Report_Plant_A_\d{8}\.pdf$/); log('PDF report downloads');
   // An impossible design shows the reason instead of numbers.
   await page.locator('.st-field:has-text("Number of effects") input').fill('24');
   await page.waitForSelector('.st-error-card'); log('impossible design explains itself');
   await page.locator('.st-field:has-text("Number of effects") input').fill('6');
   await page.waitForSelector('.st-kpi');
-  // The other processes are visible but not yet available.
-  await page.click('.st-tabs button:has-text("MSF")'); await page.waitForSelector('text=added in a later phase'); log('MSF placeholder shown');
+  // MSF: calculates, downloads its report, and shows reasons for impossible designs.
+  await page.click('.st-tabs button:has-text("MSF")'); await page.waitForSelector('#msf-pdf');
+  assert.ok(/GOR/.test(await page.locator('.st-kpis').innerText())); log('MSF design calculates');
+  const [dl2] = await Promise.all([page.waitForEvent('download'), page.click('#msf-pdf')]);
+  assert.equal(fs.readFileSync(await dl2.path()).subarray(0, 4).toString(), '%PDF'); assert.match(dl2.suggestedFilename(), /^MSF_Report_Plant_A_\d{8}\.pdf$/); log('MSF PDF downloads');
+  await page.locator('.st-field:has-text("Heat recovery stages") input').fill('19');
+  await page.waitForSelector('.st-error-card'); log('impossible MSF design explains itself');
+  await page.locator('.st-field:has-text("Heat recovery stages") input').fill('17'); await page.waitForSelector('.st-kpi');
+  // The vapour compression processes are visible but not yet available.
+  await page.click('.st-tabs button:has-text("MVC")'); await page.waitForSelector('text=added in a later phase'); log('MVC placeholder shown');
   await page.click('.st-tabs button:has-text("MED")');
 
   await page.goto(BASE + '/projects');

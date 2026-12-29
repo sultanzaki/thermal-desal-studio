@@ -1,27 +1,10 @@
 'use client';
 import { useMemo } from 'react';
 import { exportMedPdf } from './report.ts';
+import { Kpi, Num, fmt } from '../ui.tsx';
 import { DEFAULT_MED, MedError, solveMed, type FeedMode, type MedInput, type MedResult } from './model.ts';
 
-const f = (v: number, d = 1) => (Number.isFinite(v) ? v.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }) : '—');
-
-function Num({ label, unit, value, onChange, step = 'any', scale = 1, hint, optional }: { label: string; unit: string; value: number | undefined; onChange: (v: number | undefined) => void; step?: string; scale?: number; hint?: string; optional?: boolean }) {
-  const shown = value === undefined ? '' : Number((value * scale).toPrecision(8));
-  return (
-    <label className="st-field">{label}
-      <span>
-        <input type="number" inputMode="decimal" step={step} value={shown} placeholder={optional ? 'auto' : undefined}
-          onChange={e => onChange(e.target.value === '' ? (optional ? undefined : NaN) : Number(e.target.value) / scale)} />
-        <i>{unit}</i>
-      </span>
-      {hint && <small>{hint}</small>}
-    </label>
-  );
-}
-
-function Kpi({ label, value, unit, sub }: { label: string; value: string; unit?: string; sub?: string }) {
-  return <div className="st-kpi"><span>{label}</span><b>{value}{unit && <small> {unit}</small>}</b>{sub && <em>{sub}</em>}</div>;
-}
+const f = fmt;
 
 function Profile({ r }: { r: MedResult }) {
   const W = 560, H = 230, L = 44, R = 12, T = 12, B = 34;

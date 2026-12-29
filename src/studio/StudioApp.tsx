@@ -2,7 +2,9 @@
 import { useImperativeHandle, useRef, useState, type ReactNode, type Ref } from 'react';
 import { PROCESSES, PROCESS_KINDS, normalizeConfig, validateConfig, type ProcessKind, type ProjectPayload, type StudioConfig } from './model.ts';
 import MedView from './med/MedView.tsx';
+import MsfView from './msf/MsfView.tsx';
 import type { MedInput } from './med/model.ts';
+import type { MsfInput } from './msf/model.ts';
 import './studio.css';
 
 export interface StudioHandle { /** Validated copy of the current document; throws a user-facing message when invalid. */ getPayload(): ProjectPayload }
@@ -45,7 +47,9 @@ export default function StudioApp({ project, onChange, onSave, headerExtra, menu
         {error && <p className="st-error" role="alert">{error}</p>}
         {c.process === 'med'
           ? <MedView med={c.med} name={c.name} canEdit={!readOnly} onChange={(m: MedInput) => patch({ med: m })} />
-          : <section className="st-card muted"><h2>{PROCESSES[c.process].label}</h2><p>The {PROCESSES[c.process].long.toLowerCase()} model is added in a later phase.</p></section>}
+          : c.process === 'msf'
+            ? <MsfView msf={c.msf} name={c.name} canEdit={!readOnly} onChange={(m: MsfInput) => patch({ msf: m })} />
+            : <section className="st-card muted"><h2>{PROCESSES[c.process].label}</h2><p>The {PROCESSES[c.process].long.toLowerCase()} model is added in a later phase.</p></section>}
       </main>
     </div>
   );

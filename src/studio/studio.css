@@ -45,3 +45,8 @@
 .pipe.steam{stroke:#d9534f}.pipe.vapor{stroke:#2e9e6b}.pipe.brine{stroke:#8a5a2b}.pipe.feed{stroke:#197fae}.pipe.sea{stroke:#4cc5f4}.pipe.prod{stroke:#33566f}
 @media (max-width:980px){.st-split{grid-template-columns:minmax(0,1fr)}.st-head{flex-wrap:wrap;gap:6px 8px;padding:8px 12px}.st-head>span:not(.st-push):not(:first-of-type){font-size:12px}.st-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.st-inputs{position:static;max-height:none}.st-main{padding:12px}.st-kpi b{font-size:19px}}
 .st-actions{display:flex;justify-content:flex-end}
+.st-check{display:flex;gap:8px;align-items:center;font-size:12.5px;color:#506372}
+.st-diagram .split{stroke:#9db6cc;stroke-dasharray:4 3}.st-diagram .wall{stroke:#cfdce7;stroke-width:1}
+.st-diagram .tube.rec{fill:#197fae}.st-diagram .tube.rej{fill:#4cc5f4}.sw.tube-rec{background:#197fae}.sw.tube-rej{background:#4cc5f4}
+.sw.l-tb{background:#197fae}.sw.l-tc{background:#d9534f}.sw.l-tv{background:#2e9e6b}
+.sw.prod{background:#33566f}

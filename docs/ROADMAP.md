@@ -14,7 +14,8 @@ Engine, UI, dan report PDF ada. Rincian dan keterbatasan: [MED_BASIS.md](MED_BAS
 - Model efek berurutan (feed forward / parallel), kondensor akhir, pre-heater, opsi TVC.
 - Batas desain: suhu brine teratas terhadap kerak, TTD, laju blowdown, rasio konsentrasi.
 
-## Fase 3: MSF
+## Fase 3: MSF: selesai (versi pertama)
+Engine, UI, dan report PDF ada untuk brine recirculation. Rincian dan keterbatasan: [MSF_BASIS.md](MSF_BASIS.md). Sisa: once-through, geometri stage, pembandingan dengan data plant.
 - Model stage flash berurutan (once-through / brine recirculation), brine heater, heat rejection.
 - Batas desain: top brine temperature, flash range per stage, rasio sirkulasi.
 
