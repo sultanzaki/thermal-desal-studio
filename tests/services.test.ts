@@ -113,7 +113,8 @@ test('projects: create/list/get isolation, save with revision, rename, delete', 
   await rejects(getProject(sql, eve, pid), 404);                                      // other users cannot read
   await rejects(getProject(sql, alice, 'not-a-uuid'), 404);
   assert.equal((await listProjects(sql, eve)).length, 0);
-  assert.equal((await listProjects(sql, alice))[0].capacity, DEFAULT_MED.capacity);
+  assert.equal((await listProjects(sql, alice))[0].capacity, 0);                       // a new project starts blank
+  assert.equal(p.data.config.med.capacity, 0); assert.equal(p.data.config.med.effects, 0);
 
   const edited = structuredClone(p.data); edited.config.med.capacity = 33; edited.config.name = 'Plant A v2';
   const saved = await saveProject(sql, alice, pid, 0, edited);

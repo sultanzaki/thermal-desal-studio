@@ -58,16 +58,17 @@ export function Panes({ id, panes, actions }: { id: string; panes: { id: string;
   );
 }
 
-export interface StatusInfo { error?: string; balance?: { mass: number; salt: number; energy: number; energyPct: number }; warnings?: number }
+export interface StatusInfo { /** nothing entered yet */ idle?: boolean; error?: string; balance?: { mass: number; salt: number; energy: number; energyPct: number }; warnings?: number }
 
 /** Bottom bar of the workspace: solver state, balance residuals, units. */
 export function StatusBar({ status, canEdit = true }: { status: StatusInfo; canEdit?: boolean }) {
   const b = status.balance, warn = status.warnings ?? 0;
-  const state = status.error ? 'bad' : warn > 0 || (b && b.energyPct >= 1e-4) ? 'warn' : 'ok';
+  const state = status.idle ? 'idle' : status.error ? 'bad' : warn > 0 || (b && b.energyPct >= 1e-4) ? 'warn' : 'ok';
   return (
     <footer className="st-status" role="status">
       <span className={`st-dot ${state}`} />
-      <b>{status.error ? 'Not solved' : 'Solved'}</b>
+      <b>{status.idle ? 'Ready' : status.error ? 'Not solved' : 'Solved'}</b>
+      {status.idle && <span className="st-seg">Enter the inputs, or load the example</span>}
       {status.error ? <span className="st-seg err" title={status.error}>{status.error}</span> : b && (
         <>
           <span className="st-seg" title="Mass balance residual of the whole plant">Mass <code>{b.mass.toExponential(1)}</code> kg/s</span>
@@ -211,20 +212,35 @@ export function BalanceChips({ mass, salt, energy, energyPct, basis }: { mass: n
   );
 }
 
-/** Restores defaults but keeps the previous values for a few seconds, so a misclick costs nothing. */
-export function ResetButton<T>({ current, defaults, onChange }: { current: T; defaults: T; onChange: (v: T) => void }) {
-  const [undo, setUndo] = useState<T | null>(null);
+/** Loads the example or clears every number, and keeps the previous values for a few seconds so a misclick costs nothing. */
+export function ResetButton<T>({ current, defaults, blank, onChange }: { current: T; defaults: T; blank: T; onChange: (v: T) => void }) {
+  const [undo, setUndo] = useState<{ v: T; what: string } | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
-  const reset = () => {
-    setUndo(current); onChange({ ...defaults });
+  const go = (to: T, what: string) => {
+    setUndo({ v: current, what }); onChange({ ...to });
     clearTimeout(timer.current); timer.current = setTimeout(() => setUndo(null), 8000);
   };
-  const restore = () => { if (undo) onChange(undo); setUndo(null); clearTimeout(timer.current); };
+  const restore = () => { if (undo) onChange(undo.v); setUndo(null); clearTimeout(timer.current); };
   return (
     <div className="st-reset">
-      <button type="button" className="st-btn" onClick={reset}>Reset to defaults</button>
-      {undo && <div className="st-undo" role="status"><span>Defaults restored</span><button type="button" onClick={restore}>Undo</button></div>}
+      <div className="st-reset-row">
+        <button type="button" className="st-btn" onClick={() => go(defaults, 'Example loaded')} title="Replace the inputs with the example design">Load example</button>
+        <button type="button" className="st-btn" onClick={() => go(blank, 'Inputs cleared')} title="Set every number to 0">Clear all</button>
+      </div>
+      {undo && <div className="st-undo" role="status"><span>{undo.what}</span><button type="button" onClick={restore}>Undo</button></div>}
+    </div>
+  );
+}
+
+/** Shown in place of results until something has been entered. */
+export function EmptyState({ onExample, what }: { onExample: () => void; what: string }) {
+  return (
+    <div className="st-empty">
+      <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 10h18M9 10v9" /></svg>
+      <h2>No design yet</h2>
+      <p>Enter the {what} in the panel on the left and the results appear here as you type. To see how a finished design looks, start from the example.</p>
+      <button type="button" className="st-btn primary" id="load-example" onClick={onExample}>Load example</button>
     </div>
   );
 }

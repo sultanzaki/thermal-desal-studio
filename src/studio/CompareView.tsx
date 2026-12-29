@@ -4,7 +4,8 @@ import { DEFAULT_COMPARE, compareProcesses, validateCompare, type CompareInput, 
 import { exportComparePdf } from './compare-report.ts';
 import { PROCESSES, type ProcessKind, type StudioConfig } from './model.ts';
 import { CapacitySweep } from './SweepViews.tsx';
-import { Group, Num, Panes, Workspace, fmt, ResetButton } from './ui.tsx';
+import { BLANK_COMPARE } from './blank.ts';
+import { EmptyState, Group, Num, Panes, Workspace, fmt, ResetButton } from './ui.tsx';
 
 const f = fmt;
 
@@ -29,6 +30,7 @@ export default function CompareView({ cfg, name, onChange, canEdit = true, onOpe
   const out = useMemo<{ rows: CompareRow[] } | { error: string }>(() => {
     try { validateCompare(c); return { rows: compareProcesses(cfg, c) }; } catch (e) { return { error: (e as Error).message }; }
   }, [cfg, c]);
+  const empty = !(c.capacity > 0);
   const set = <K extends keyof CompareInput>(k: K, v: number | undefined) => onChange({ ...c, [k]: v as number });
   return (
     <Workspace canEdit={canEdit} inputs={<>
@@ -41,9 +43,9 @@ export default function CompareView({ cfg, name, onChange, canEdit = true, onOpe
           <Num label="Electricity" unit="USD/MWh" value={c.elecPrice} onChange={v => set('elecPrice', v)} hint="Assumption, set to your site's value." />
           <Num label="Auxiliary electricity, thermal processes" unit="kWh/m³" value={c.auxElec} onChange={v => set('auxElec', v)} hint="Pumps and auxiliaries are not calculated by the models. Enter an allowance to compare fairly with MVC." />
         </Group>
-      </>} reset={<ResetButton current={c} defaults={DEFAULT_COMPARE} onChange={onChange} />}
-      status={'error' in out ? { error: out.error } : {}}>
-      {'error' in out ? <div className="st-error-card" role="alert"><h2>The comparison cannot be calculated</h2><p>{out.error}</p></div> : (
+      </>} reset={<ResetButton current={c} defaults={DEFAULT_COMPARE} blank={BLANK_COMPARE} onChange={onChange} />}
+      status={empty ? { idle: true } : 'error' in out ? { error: out.error } : {}}>
+      {empty ? <EmptyState what="capacity and energy prices" onExample={() => onChange({ ...DEFAULT_COMPARE })} /> : 'error' in out ? <div className="st-error-card" role="alert"><h2>The comparison cannot be calculated</h2><p>{out.error}</p></div> : (
         <Panes id="compare" actions={<button type="button" className="st-btn" id="cmp-pdf" onClick={() => exportComparePdf(out.rows, c, name)}>Export PDF report</button>} panes={[
           { id: 'table', label: 'Comparison', node: <>
             <section className="st-card"><h2>Comparison at {f(c.capacity, 0)} m³/day</h2>

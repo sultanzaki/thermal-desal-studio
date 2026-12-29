@@ -20,7 +20,7 @@ export function buildMsfDocument(r: MsfResult, name: string, date = new Date(), 
     ['Cooling seawater', `${f(r.cooling, 0)} kg/s`], ['Blowdown', `${f(r.blowdown, 1)} kg/s at ${f(r.blowdownT)} °C`],
     ['Total heat transfer area', `${f(r.totalArea, 0)} m²`], ['Specific area', `${f(r.specificArea, 2)} m² per m³/day`],
   ];
-  const head = ['Stage', 'Section', 'Brine °C', 'Vapor °C', 'BPE K', 'NEA K', 'Cond. °C', 'Salinity g/kg', 'Vapor kg/s', 'Duty kW', 'Tube in', 'Tube out', 'LMTD K', 'U', 'Area m²'];
+  const head = ['Stage', 'Section', 'Brine °C', 'Vapor °C', 'BPE K', 'NEA K', 'Cond. °C', 'g/kg', 'Vapor kg/s', 'Duty kW', 'Tube in', 'Tube out', 'LMTD K', 'U', 'Area m²'];
   const stages = {
     table: {
       headerRows: 1, widths: ['auto', 'auto', ...Array(13).fill('*')],

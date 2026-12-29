@@ -3,7 +3,8 @@ import { useMemo, useState } from 'react';
 import type { ScaleReport } from '../scaling-report.ts';
 import { ScalingCard } from '../ScalingCard.tsx';
 import { MvcSweep } from '../SweepViews.tsx';
-import { Banner, BalanceChips, Group, Kpi, Num, Panes, Workspace, fmt, ResetButton, DiagramExport } from '../ui.tsx';
+import { isBlank, BLANK_MVC } from '../blank.ts';
+import { Banner, BalanceChips, EmptyState, Group, Kpi, Num, Panes, Workspace, fmt, ResetButton, DiagramExport } from '../ui.tsx';
 import { DEFAULT_MVC, MvcError, solveMvc, type MvcInput, type MvcResult } from './model.ts';
 import { exportMvcPdf } from './report.ts';
 
@@ -92,6 +93,7 @@ export function MvcResults({ r, name }: { r: MvcResult; name: string }) {
 
 export default function MvcView({ mvc, name, onChange, canEdit = true }: { mvc: MvcInput; name: string; onChange: (m: MvcInput) => void; canEdit?: boolean }) {
   const set = <K extends keyof MvcInput>(k: K, v: MvcInput[K]) => onChange({ ...mvc, [k]: v });
+  const empty = isBlank(mvc, DEFAULT_MVC);
   const out = useMemo<{ r: MvcResult } | { error: string }>(() => {
     try { return { r: solveMvc(mvc) }; } catch (e) { if (e instanceof MvcError || e instanceof RangeError) return { error: e.message }; throw e; }
   }, [mvc]);
@@ -118,9 +120,9 @@ export default function MvcView({ mvc, name, onChange, canEdit = true }: { mvc: 
           <Num label="U, evaporator" unit="kW/m²K" value={mvc.uEvaporator} optional onChange={v => set('uEvaporator', v)} hint="Empty uses the El-Dessouky and Ettouney correlation." />
           <Num label="U, pre-heater" unit="kW/m²K" value={mvc.uPreheater} optional onChange={v => set('uPreheater', v)} hint="Empty uses 3.0." />
         </Group>
-      </>} reset={<ResetButton current={mvc} defaults={DEFAULT_MVC} onChange={onChange} />}
-      status={'error' in out ? { error: out.error } : { balance: out.r.balance, warnings: out.r.warnings.length }}>
-      {'error' in out ? <div className="st-error-card" role="alert"><h2>This design cannot be calculated</h2><p>{out.error}</p></div> : <MvcResults r={out.r} name={name} />}
+      </>} reset={<ResetButton current={mvc} defaults={DEFAULT_MVC} blank={BLANK_MVC} onChange={onChange} />}
+      status={empty ? { idle: true } : 'error' in out ? { error: out.error } : { balance: out.r.balance, warnings: out.r.warnings.length }}>
+      {empty ? <EmptyState what="evaporator, compressor and feed" onExample={() => onChange({ ...DEFAULT_MVC })} /> : 'error' in out ? <div className="st-error-card" role="alert"><h2>This design cannot be calculated</h2><p>{out.error}</p></div> : <MvcResults r={out.r} name={name} />}
     </Workspace>
   );
 }

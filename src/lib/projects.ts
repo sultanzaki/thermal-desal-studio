@@ -2,7 +2,7 @@ import type { Sql } from './db.ts';
 import { HttpError } from './auth.ts';
 import { AUTO_INTERVAL_MINUTES, snapshot } from './versions.ts';
 import { requireRole, type Role } from './access.ts';
-import { DEFAULT_CONFIG, normalizeConfig, validateConfig, type StudioConfig } from '../studio/model.ts';
+import { BLANK_CONFIG, normalizeConfig, validateConfig, type StudioConfig } from '../studio/model.ts';
 
 export const MAX_PROJECT_BYTES = 2_000_000;
 export const MAX_PROJECTS_PER_USER = 200;
@@ -12,7 +12,7 @@ export interface ProjectSummary { id: string; name: string; status: 'open' | 'cl
 export interface Project extends Omit<ProjectSummary, 'process' | 'capacity' | 'effects' | 'role' | 'owner'> { data: ProjectData; role: Role; owner: string }
 
 export function defaultProjectData(name: string): ProjectData {
-  const config = structuredClone(DEFAULT_CONFIG);
+  const config = structuredClone(BLANK_CONFIG);
   config.name = name;
   return { schema: 1, config: normalizeConfig(config) } as ProjectData;
 }

@@ -4,7 +4,8 @@ import { exportMedPdf } from './report.ts';
 import type { ScaleReport } from '../scaling-report.ts';
 import { ScalingCard } from '../ScalingCard.tsx';
 import { MedSweep } from '../SweepViews.tsx';
-import { Banner, BalanceChips, Group, Kpi, LineChart, Num, Panes, Sel, Workspace, fmt, ResetButton, DiagramExport } from '../ui.tsx';
+import { isBlank, BLANK_MED } from '../blank.ts';
+import { Banner, BalanceChips, EmptyState, Group, Kpi, LineChart, Num, Panes, Sel, Workspace, fmt, ResetButton, DiagramExport } from '../ui.tsx';
 import { DEFAULT_MED, MedError, solveMed, type FeedMode, type MedInput, type MedResult } from './model.ts';
 
 const f = fmt;
@@ -130,13 +131,14 @@ export function MedFields<T extends MedInput>({ med, set }: { med: T; set: <K ex
 
 export default function MedView({ med, name, onChange, canEdit = true }: { med: MedInput; name: string; onChange: (m: MedInput) => void; canEdit?: boolean }) {
   const set = <K extends keyof MedInput>(k: K, v: MedInput[K]) => onChange({ ...med, [k]: v });
+  const empty = isBlank(med, DEFAULT_MED);
   const out = useMemo<{ r: MedResult } | { error: string }>(() => {
     try { return { r: solveMed(med) }; } catch (e) { if (e instanceof MedError || e instanceof RangeError) return { error: e.message }; throw e; }
   }, [med]);
   return (
-    <Workspace canEdit={canEdit} inputs={<MedFields med={med} set={set} />} reset={<ResetButton current={med} defaults={DEFAULT_MED} onChange={onChange} />}
-      status={'error' in out ? { error: out.error } : { balance: out.r.balance, warnings: out.r.warnings.length }}>
-      {'error' in out ? <div className="st-error-card" role="alert"><h2>This design cannot be calculated</h2><p>{out.error}</p></div> : <MedResults r={out.r} name={name} />}
+    <Workspace canEdit={canEdit} inputs={<MedFields med={med} set={set} />} reset={<ResetButton current={med} defaults={DEFAULT_MED} blank={BLANK_MED} onChange={onChange} />}
+      status={empty ? { idle: true } : 'error' in out ? { error: out.error } : { balance: out.r.balance, warnings: out.r.warnings.length }}>
+      {empty ? <EmptyState what="plant, temperatures and salinity" onExample={() => onChange({ ...DEFAULT_MED })} /> : 'error' in out ? <div className="st-error-card" role="alert"><h2>This design cannot be calculated</h2><p>{out.error}</p></div> : <MedResults r={out.r} name={name} />}
     </Workspace>
   );
 }

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DEFAULT_COMPARE, compareProcesses, validateCompare } from '../src/studio/compare.ts';
 import { buildCompareDocument } from '../src/studio/compare-report.ts';
-import { DEFAULT_CONFIG, normalizeConfig, validateConfig } from '../src/studio/model.ts';
+import { BLANK_CONFIG, DEFAULT_CONFIG, normalizeConfig, validateConfig } from '../src/studio/model.ts';
 import { solveMed } from '../src/studio/med/model.ts';
 import { solveMvc } from '../src/studio/mvc/model.ts';
 
@@ -45,10 +45,23 @@ test('compare: settings are validated and persisted with the project document', 
   assert.throws(() => validateCompare({ ...DEFAULT_COMPARE, heatPrice: NaN }));
   assert.throws(() => validateConfig({ ...DEFAULT_CONFIG, compare: { ...DEFAULT_COMPARE, elecPrice: -1 } }));
   assert.doesNotThrow(() => validateConfig(DEFAULT_CONFIG));
+  assert.doesNotThrow(() => validateConfig(BLANK_CONFIG));                          // an unfinished design can be saved
+  assert.throws(() => validateConfig({ ...BLANK_CONFIG, med: { ...BLANK_CONFIG.med, capacity: -1 } }));
   assert.deepEqual(normalizeConfig({ name: 'x' }).compare, DEFAULT_COMPARE);
 });
 test('compare report: lists every process and the caveat', () => {
   const text = JSON.stringify(buildCompareDocument(rows(), DEFAULT_COMPARE, 'Case', new Date('2026-01-02T00:00:00Z')));
   for (const p of ['MED', 'MSF', 'MVC', 'TVC']) assert.ok(text.includes(p));
   assert.ok(text.includes('not a total water cost') && text.includes('2026-01-02'));
+});
+
+test('blank inputs are detected, and the example is not blank', async () => {
+  const { isBlank, BLANK_MED, BLANK_MSF, BLANK_MVC, BLANK_TVC } = await import('../src/studio/blank.ts');
+  const { DEFAULT_MED } = await import('../src/studio/med/model.ts');
+  const { DEFAULT_MSF } = await import('../src/studio/msf/model.ts');
+  const { DEFAULT_MVC } = await import('../src/studio/mvc/model.ts');
+  const { DEFAULT_TVC } = await import('../src/studio/tvc/model.ts');
+  assert.ok(isBlank(BLANK_MED, DEFAULT_MED) && isBlank(BLANK_MSF, DEFAULT_MSF) && isBlank(BLANK_MVC, DEFAULT_MVC) && isBlank(BLANK_TVC, DEFAULT_TVC));
+  assert.ok(!isBlank(DEFAULT_MED, DEFAULT_MED) && !isBlank({ ...BLANK_MED, capacity: 100 }, DEFAULT_MED));
+  assert.equal(BLANK_MSF.nea, true); assert.equal(BLANK_MED.feedMode, 'parallel'); assert.equal(BLANK_MED.capacity, 0);
 });

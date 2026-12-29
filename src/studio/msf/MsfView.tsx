@@ -3,7 +3,8 @@ import { useMemo, useState } from 'react';
 import type { ScaleReport } from '../scaling-report.ts';
 import { ScalingCard } from '../ScalingCard.tsx';
 import { MsfSweep } from '../SweepViews.tsx';
-import { Banner, BalanceChips, Group, Kpi, LineChart, Num, Panes, Workspace, fmt as f, ResetButton, DiagramExport } from '../ui.tsx';
+import { isBlank, BLANK_MSF } from '../blank.ts';
+import { Banner, BalanceChips, EmptyState, Group, Kpi, LineChart, Num, Panes, Workspace, fmt as f, ResetButton, DiagramExport } from '../ui.tsx';
 import { exportMsfPdf } from './report.ts';
 import { DEFAULT_MSF, MsfError, solveMsf, type MsfInput, type MsfResult } from './model.ts';
 
@@ -95,6 +96,7 @@ export function MsfResults({ r, name }: { r: MsfResult; name: string }) {
 
 export default function MsfView({ msf, name, onChange, canEdit = true }: { msf: MsfInput; name: string; onChange: (m: MsfInput) => void; canEdit?: boolean }) {
   const set = <K extends keyof MsfInput>(k: K, v: MsfInput[K]) => onChange({ ...msf, [k]: v });
+  const empty = isBlank(msf, DEFAULT_MSF);
   const out = useMemo<{ r: MsfResult } | { error: string }>(() => {
     try { return { r: solveMsf(msf) }; } catch (e) { if (e instanceof MsfError || e instanceof RangeError) return { error: e.message }; throw e; }
   }, [msf]);
@@ -125,9 +127,9 @@ export default function MsfView({ msf, name, onChange, canEdit = true }: { msf: 
           <Num label="U, stage condensers" unit="kW/m²K" value={msf.uStage} optional onChange={v => set('uStage', v)} hint="Empty uses the literature correlation." />
           <Num label="U, brine heater" unit="kW/m²K" value={msf.uHeater} optional onChange={v => set('uHeater', v)} />
         </Group>
-      </>} reset={<ResetButton current={msf} defaults={DEFAULT_MSF} onChange={onChange} />}
-      status={'error' in out ? { error: out.error } : { balance: out.r.balance, warnings: out.r.warnings.length }}>
-      {'error' in out ? <div className="st-error-card" role="alert"><h2>This design cannot be calculated</h2><p>{out.error}</p></div> : <MsfResults r={out.r} name={name} />}
+      </>} reset={<ResetButton current={msf} defaults={DEFAULT_MSF} blank={BLANK_MSF} onChange={onChange} />}
+      status={empty ? { idle: true } : 'error' in out ? { error: out.error } : { balance: out.r.balance, warnings: out.r.warnings.length }}>
+      {empty ? <EmptyState what="stages, temperatures and salinity" onExample={() => onChange({ ...DEFAULT_MSF })} /> : 'error' in out ? <div className="st-error-card" role="alert"><h2>This design cannot be calculated</h2><p>{out.error}</p></div> : <MsfResults r={out.r} name={name} />}
     </Workspace>
   );
 }

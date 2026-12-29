@@ -5,7 +5,8 @@ import type { MedInput } from '../med/model.ts';
 import type { ScaleReport } from '../scaling-report.ts';
 import { ScalingCard } from '../ScalingCard.tsx';
 import { TvcSweep } from '../SweepViews.tsx';
-import { Group, Kpi, Num, Workspace, fmt, ResetButton } from '../ui.tsx';
+import { isBlank, BLANK_TVC } from '../blank.ts';
+import { EmptyState, Group, Kpi, Num, Workspace, fmt, ResetButton } from '../ui.tsx';
 import { DEFAULT_TVC, TvcError, solveTvc, type TvcInput, type TvcResult } from './model.ts';
 import { adjustedMed, exportTvcPdf } from './report.ts';
 
@@ -37,6 +38,7 @@ export default function TvcView({ tvc, name, onChange, canEdit = true }: { tvc: 
     try { return { r: solveTvc(tvc) }; } catch (e) { if (e instanceof TvcError || e instanceof RangeError) return { error: e.message }; throw e; }
   }, [tvc]);
   const r = 'r' in out ? out.r : null;
+  const empty = isBlank(tvc, DEFAULT_TVC);
   return (
     <Workspace canEdit={canEdit} inputs={<>
 
@@ -47,9 +49,9 @@ export default function TvcView({ tvc, name, onChange, canEdit = true }: { tvc: 
           <Num label="Diffuser efficiency" unit="" value={tvc.etaDiffuser} step="0.01" onChange={v => set('etaDiffuser', v as number)} />
         </Group>
         <MedFields med={tvc} set={(k: keyof MedInput, v: MedInput[keyof MedInput]) => set(k, v as never)} />
-      </>} reset={<ResetButton current={tvc} defaults={DEFAULT_TVC} onChange={onChange} />}
-      status={r ? { balance: adjustedMed(r).balance, warnings: r.warnings.length } : { error: (out as { error: string }).error }}>
-        {!r ? <div className="st-error-card" role="alert"><h2>This design cannot be calculated</h2><p>{(out as { error: string }).error}</p></div> : (
+      </>} reset={<ResetButton current={tvc} defaults={DEFAULT_TVC} blank={BLANK_TVC} onChange={onChange} />}
+      status={empty ? { idle: true } : r ? { balance: adjustedMed(r).balance, warnings: r.warnings.length } : { error: (out as { error: string }).error }}>
+        {empty ? <EmptyState what="thermocompressor, plant and salinity" onExample={() => onChange({ ...DEFAULT_TVC })} /> : !r ? <div className="st-error-card" role="alert"><h2>This design cannot be calculated</h2><p>{(out as { error: string }).error}</p></div> : (
           <MedResults r={adjustedMed(r)} name={name} slots={{
             actions: <div className="st-actions"><button type="button" className="st-btn" id="tvc-pdf" onClick={() => exportTvcPdf(r, name, scale)}>Export PDF report</button></div>,
             kpis: (
