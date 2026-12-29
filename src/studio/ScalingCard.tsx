@@ -19,7 +19,7 @@ export function ScalingCard({ points, feedS, xLabel = 'Point', labels, onResult 
   const named = (i: number) => (typeof names[i] === 'number' ? `${xLabel.toLowerCase()} ${names[i]}` : String(names[i]).toLowerCase());
   const fresh = state?.rows && !stale ? state.rows : null;
   // The report gets the numbers only while they belong to the design on screen.
-  useEffect(() => { onResult?.(fresh ? { rows: fresh, feed, xLabel } : null); }, [fresh, feed, xLabel]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { onResult?.(fresh ? { rows: fresh, boundary: state?.boundary, feed, xLabel } : null); }, [fresh, state?.boundary, feed, xLabel]); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function run() {
     setBusy(true);
