@@ -307,3 +307,12 @@ fieldset:disabled .st-field input,fieldset:disabled .st-field select{background:
 .st-chart path.mk{stroke-dasharray:none!important}
 .st-chart figcaption .lg{display:inline-flex;align-items:center;gap:7px;color:#13293d}.st-chart figcaption .lg svg{overflow:visible}.st-chart figcaption .lg path{stroke-width:1.9}
 .st-chart figcaption .lg svg{width:30px;height:12px;flex:none;display:inline-block}
+
+/* ---- Engineering style for the solubility map and the comparison bars ---- */
+.st-map .frame{fill:none;stroke:#13293d;stroke-width:1.2}.st-map .tk{stroke:#13293d;stroke-width:1;fill:none}
+.st-map .grid{stroke:#d6e0ea;stroke-width:.8}.st-map .grid.minor{stroke:#eef3f8;stroke-width:.6}
+.st-map .tick{fill:#3d5468;font-variant-numeric:tabular-nums}.st-map .axis{fill:#13293d}
+.st-map .pt{fill:#13293d}.st-map .pt.worst{fill:#fff;stroke:#13293d;stroke-width:2}.st-map .path{stroke:#13293d;stroke-opacity:.8;stroke-width:1.3}
+.st-bar>div{background:#fff;border:1px solid #13293d;border-radius:0;height:18px;background-image:repeating-linear-gradient(90deg,transparent 0 9.9%,#d6e0ea 9.9% 10%)}
+.st-bar i{background:#4a6a86;border-radius:0;animation:none;transition:none}.st-bar.best i{background:#13293d}
+.st-bar>span,.st-bar b{color:#13293d}.st-bar b{font-variant-numeric:tabular-nums}

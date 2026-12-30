@@ -21,8 +21,10 @@ export function ScaleMap({ grid, rows, names, xLabel, limit = 0 }: { grid: Bound
   return (
     <figure className="st-map">
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Brine temperature against salinity with the calcium sulfate saturation boundary">
-        {gy.map(t => <g key={t}><line className="grid" x1={L} x2={W - R} y1={y(t)} y2={y(t)} /><text className="tick" x={L - 8} y={y(t) + 4} textAnchor="end">{t}</text></g>)}
-        {gx.map(g => <g key={g}><line className="grid" x1={x(g)} x2={x(g)} y1={T} y2={H - B} /><text className="tick" x={x(g)} y={H - B + 16} textAnchor="middle">{g}</text></g>)}
+        {[40, 60, 80, 100, 120].map(t => <line key={`m${t}`} className="grid minor" x1={L} x2={W - R} y1={y(t)} y2={y(t)} />)}
+        {gy.map(t => <g key={t}><line className="grid" x1={L} x2={W - R} y1={y(t)} y2={y(t)} /><path className="tk" d={`M${L - 5} ${y(t)}H${L}`} /><text className="tick" x={L - 9} y={y(t) + 4} textAnchor="end">{t}</text></g>)}
+        {gx.map(g => <g key={g}><line className="grid" x1={x(g)} x2={x(g)} y1={T} y2={H - B} /><path className="tk" d={`M${x(g)} ${H - B}v5`} /><text className="tick" x={x(g)} y={H - B + 17} textAnchor="middle">{g}</text></g>)}
+        <rect className="frame" x={L} y={T} width={W - L - R} height={H - T - B} />
         {cw.length > 1 && <polygon className="zone watch" points={area(cw, c0.length > 1 ? c0 : top(cw))} />}
         {c0.length > 1 && <polygon className="zone risk" points={area(c0, top(c0))} />}
         {cw.length > 1 && <polyline className="edge watch" points={cw.join(' ')} />}
