@@ -8,6 +8,7 @@ import { TvcSweep } from '../SweepViews.tsx';
 import { isBlank, BLANK_TVC } from '../blank.ts';
 import { EmptyState, Group, Kpi, Num, Workspace, fmt, ResetButton } from '../ui.tsx';
 import { DEFAULT_TVC, TvcError, solveTvc, type TvcInput, type TvcResult } from './model.ts';
+import { satTemperature } from '../thermo/index.ts';
 import { adjustedMed, exportTvcPdf } from './report.ts';
 
 const f = fmt;
@@ -53,6 +54,7 @@ export default function TvcView({ tvc, name, onChange, canEdit = true }: { tvc: 
       status={empty ? { idle: true } : r ? { balance: adjustedMed(r).balance, warnings: r.warnings.length } : { error: (out as { error: string }).error }}>
         {empty ? <EmptyState what="thermocompressor, plant and salinity" onExample={() => onChange({ ...DEFAULT_TVC })} /> : !r ? <div className="st-error-card" role="alert"><h2>This design cannot be calculated</h2><p>{(out as { error: string }).error}</p></div> : (
           <MedResults r={adjustedMed(r)} name={name} slots={{
+            ejector: { motive: r.motive, entrained: r.entrained, pMotive: r.pMotive, pSuction: r.pSuction, pDischarge: r.pDischarge, dischargeT: r.ejector.dischargeT, motiveT: satTemperature(r.pMotive) },
             actions: <div className="st-actions"><button type="button" className="st-btn" id="tvc-pdf" onClick={() => exportTvcPdf(r, name, scale)}>Export PDF report</button></div>,
             kpis: (
               <div className="st-kpis">

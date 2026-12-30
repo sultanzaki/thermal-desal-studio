@@ -245,7 +245,7 @@ export function EmptyState({ onExample, what }: { onExample: () => void; what: s
   );
 }
 
-const PAINT = ['fill', 'stroke', 'stroke-width', 'stroke-dasharray', 'stroke-linejoin', 'stroke-linecap', 'opacity', 'font-family', 'font-size', 'font-weight', 'text-anchor', 'letter-spacing'];
+const PAINT = ['fill', 'stroke', 'stroke-width', 'stroke-dasharray', 'stroke-linejoin', 'stroke-linecap', 'opacity', 'font-family', 'font-size', 'font-weight', 'text-anchor', 'letter-spacing', 'fill-opacity', 'stroke-opacity'];
 
 /** Saves the flow diagram next to it as a PNG, with the page styles baked in so it looks the same. */
 export function DiagramExport({ name }: { name: string }) {

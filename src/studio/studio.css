@@ -289,3 +289,7 @@ fieldset:disabled .st-field input,fieldset:disabled .st-field select{background:
 .st-empty p{margin:0 0 8px;max-width:440px;font-size:13.5px}
 .st-dot.idle{background:#8fa5b8;box-shadow:0 0 0 3px rgba(143,165,184,.25)}
 .st-formula{font-weight:400;font-size:10.5px;text-transform:none;letter-spacing:0;color:var(--muted)}
+
+/* ---- Process flow diagram sheet ------------------------------------------------------------------ */
+.st-diagram .pf-t{font-size:11px;fill:#13293d;font-variant-numeric:tabular-nums}.st-diagram .pf-t.b{font-weight:700}.st-diagram .pf-t.m{fill:#5d7184;font-size:10px}
+.st-diagram:has(.pf-t){background:#fff;border-radius:4px;padding:0}

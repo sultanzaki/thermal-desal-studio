@@ -4,48 +4,61 @@ import type { ScaleReport } from '../scaling-report.ts';
 import { ScalingCard } from '../ScalingCard.tsx';
 import { MvcSweep } from '../SweepViews.tsx';
 import { isBlank, BLANK_MVC } from '../blank.ts';
+import { Compressor, ETag, Evaporator, Ln, LText, Pump, SNo, ShellTube, Sheet, n, useUid, type ERow, type SRow } from '../flow-kit.tsx';
+import { satVapor } from '../thermo/index.ts';
 import { Banner, BalanceChips, EmptyState, Group, Kpi, Num, Panes, Workspace, fmt, ResetButton, DiagramExport } from '../ui.tsx';
 import { DEFAULT_MVC, MvcError, solveMvc, type MvcInput, type MvcResult } from './model.ts';
 import { exportMvcPdf } from './report.ts';
 
 const f = fmt;
 
-/** Schematic, not to scale: evaporator with compressor loop, pre-heater, feed and products. */
-function Diagram({ r }: { r: MvcResult }) {
+/** Process flow diagram, not to scale: evaporator-condenser with the vapor compressor loop, feed pre-heater and product pumps. */
+function MvcPfd({ r, name }: { r: MvcResult; name: string }) {
+  const uid = useUid();
+  const W = 1180, ex = 470, ey = 130, ew = 130, eh = 170, yD = 342, yB = 376, drawH = yB + 58;
+  const pSat = (t: number) => satVapor(t).p;
+  const rows: SRow[] = []; let k = 0;
+  const S = (nm: string, ph: string, t: number | undefined, p: number | undefined, m: number, sal: number | undefined) => { const no = ++k; rows.push({ no, name: nm, ph, t, p, m, s: sal }); return no; };
+  const prod = r.distillate + r.blowdown, prodS = r.blowdown * r.input.blowdownS * 1000 / prod;
+  const sSw = S('Seawater feed', 'L', r.input.seawaterT, undefined, r.feed, r.input.feedS * 1000);
+  const sFd = S('Pre-heated feed to evaporator', 'L', r.feedPreheatedT, undefined, r.feed, r.input.feedS * 1000);
+  const sV = S('Vapor from evaporator', 'V', r.vaporT, pSat(r.vaporT), r.distillate, 0);
+  const sSu = S('Compressor suction', 'V', r.suction.t, r.suction.p, r.distillate, 0);
+  const sDs = S('Compressed vapor to condenser side', 'V', r.discharge.t, r.discharge.p, r.distillate, 0);
+  const sCd = S('Condensate (distillate), hot', 'L', r.evaporator.tc, pSat(r.evaporator.tc), r.distillate, 0);
+  const sBd = S('Blowdown brine, hot', 'L', r.evaporator.tb, undefined, r.blowdown, r.input.blowdownS * 1000);
+  const sPh = S('Combined products to pre-heater', 'L', r.preheater.hotIn, undefined, prod, prodS);
+  const sPo = S('Products out (distillate and blowdown)', 'L', r.preheater.hotOut, undefined, prod, prodS);
+  const equips: ERow[] = [
+    { tag: 'E-101', name: 'Evaporator-condenser', duty: n(r.evaporator.duty / 1000, 2), area: n(r.evaporator.area, 0), temp: n(r.evaporator.tb, 1), note: `ΔT ${n(r.evaporator.dt, 2)} K, U ${n(r.evaporator.u, 2)} kW/m²K` },
+    { tag: 'K-101', name: 'Vapor compressor', duty: n(r.shaftPower / 1000, 2), temp: n(r.discharge.t, 1), note: `PR ${n(r.compressionRatio, 2)}, ${n(r.electricPower, 0)} kW electric` },
+    { tag: 'E-102', name: 'Feed pre-heater', duty: n(r.preheater.duty / 1000, 2), area: n(r.preheater.area, 0), temp: n(r.preheater.coldOut, 1), note: `LMTD ${n(r.preheater.lmtd, 1)} K` },
+    { tag: 'P-101', name: 'Blowdown pump', note: 'Not sized' }, { tag: 'P-102', name: 'Distillate pump', note: 'Not sized' }, { tag: 'P-103', name: 'Seawater feed pump', note: 'Not sized' },
+  ];
   return (
-    <div className="st-diagram" tabIndex={0} aria-label="MVC flow diagram">
-      <svg viewBox="0 0 760 270" style={{ minWidth: 700 }} role="img" aria-label="MVC schematic">
-        <defs><marker id="ah3" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 8 4 0 8z" fill="#33566f" /></marker></defs>
-        <rect x="300" y="60" width="170" height="130" rx="9" className="unit" />
-        <text x="385" y="80" textAnchor="middle" className="lbl b">Evaporator</text>
-        <text x="385" y="98" textAnchor="middle" className="lbl">brine {f(r.evaporator.tb)} °C · vapor {f(r.vaporT)} °C</text>
-        <text x="385" y="116" textAnchor="middle" className="lbl">condensing {f(r.evaporator.tc)} °C · ΔT {f(r.evaporator.dt, 2)} K</text>
-        <text x="385" y="134" textAnchor="middle" className="lbl mute">{f(r.evaporator.area, 0)} m² · {f(r.evaporator.duty / 1000, 2)} MW</text>
-        <rect x="320" y="150" width="130" height="8" className="tube rec" />
-        <path d="M385 60 V30 H560 V50" className="pipe vapor" markerEnd="url(#ah3)" />
-        <rect x="520" y="50" width="90" height="62" rx="9" className="unit cond" />
-        <text x="565" y="70" textAnchor="middle" className="lbl b">Compressor</text>
-        <text x="565" y="86" textAnchor="middle" className="lbl">{f(r.electricPower, 0)} kW</text>
-        <text x="565" y="102" textAnchor="middle" className="lbl mute">PR {f(r.compressionRatio, 2)}</text>
-        <path d="M565 112 V160 H472" className="pipe steam" markerEnd="url(#ah3)" />
-        <text x="480" y="22" className="lbl mute">Vapor {f(r.distillate, 2)} kg/s, {f(r.suction.p, 1)} kPa</text>
-        <text x="575" y="140" className="lbl mute">{f(r.discharge.p, 1)} kPa · {f(r.discharge.t)} °C</text>
-        <rect x="100" y="150" width="120" height="60" rx="8" className="unit" />
-        <text x="160" y="170" textAnchor="middle" className="lbl b">Pre-heater</text>
-        <text x="160" y="186" textAnchor="middle" className="lbl">{f(r.preheater.area, 0)} m²</text>
-        <text x="160" y="201" textAnchor="middle" className="lbl mute">{f(r.preheater.duty / 1000, 2)} MW</text>
-        <path d="M20 90 H160 V148" className="pipe sea" markerEnd="url(#ah3)" />
-        <text x="20" y="80" className="lbl">Seawater {f(r.feed, 2)} kg/s, {r.input.seawaterT} °C</text>
-        <path d="M222 100 H298" className="pipe feed" markerEnd="url(#ah3)" />
-        <text x="228" y="94" className="lbl mute">feed {f(r.feedPreheatedT)} °C</text>
-        <path d="M300 165 H224" className="pipe brine" markerEnd="url(#ah3)" />
-        <path d="M385 190 V230 H160 V212" className="pipe prod" markerEnd="url(#ah3)" />
-        <text x="392" y="228" className="lbl mute">distillate {f(r.distillate, 2)} kg/s + blowdown {f(r.blowdown, 2)} kg/s</text>
-        <path d="M100 195 H20" className="pipe prod" markerEnd="url(#ah3)" />
-        <text x="20" y="215" className="lbl b">Products out</text>
-        <text x="20" y="230" className="lbl mute">at {f(r.productsOutT)} °C</text>
-      </svg>
-      <figcaption className="st-legend"><i className="sw vapor" />Vapor <i className="sw steam" />Compressed vapor <i className="sw feed" />Feed <i className="sw sea" />Seawater <i className="sw brine" />Brine <i className="sw prod" />Products</figcaption>
+    <div className="st-diagram" tabIndex={0} aria-label="MVC process flow diagram">
+      <Sheet uid={uid} W={W} drawH={drawH} streams={rows} equips={equips} project={name} title={`MVC: ${n(r.input.capacity, 0)} m³/day`} basis={`Capacity ${n(r.input.capacity, 0)} m³/day · brine ${r.input.brineT} °C · lift ${r.input.lift} K`} drawingNo="PFD-MVC-001"
+        notes={['Schematic, not to scale. Compressed vapor condenses on the tube side of E-101 and gives its heat to the boiling brine.', 'Pressures are saturation or compressor pressures. "—" means not calculated.', 'Salinity in g/kg. Distillate is salt-free. Hot products give heat to the feed in E-102.']}>
+        <Evaporator x={ex} y={ey} w={ew} h={eh} />
+        <ETag x={ex + ew / 2 - 14} y={ey - 24} id="E-101" name="Evaporator-condenser" anchor="end" />
+        {/* vapor to compressor */}
+        <Compressor x={690} y={60} w={80} h={56} /><ETag x={730} y={44} id="K-101" name="Vapor compressor" />
+        <Ln uid={uid} kind="vapor" d={`M${ex + ew / 2} ${ey}V88H690`} title="Vapor from evaporator" />
+        <SNo x={ex + ew / 2} y={104} no={sV} /><SNo x={640} y={88} no={sSu} />
+        <Ln uid={uid} kind="vapor" d={`M770 88H830V189H${ex + ew}`} title="Compressed vapor" />
+        <SNo x={830} y={140} no={sDs} />
+        {/* products */}
+        <Ln uid={uid} d={`M${ex + 16} 209V${yD}H370`} arrow={false} title="Condensate" />
+        <Pump x={430} y={yD} /><ETag x={430} y={yD - 22} id="P-102" /><SNo x={ex + 16} y={yD - 30} no={sCd} />
+        <Ln uid={uid} d={`M${ex + ew - 16} ${ey + eh}V${yB}H370V280H342`} title="Blowdown, then combined with condensate" />
+        <Pump x={520} y={yB} /><ETag x={520} y={yB + 28} id="P-101" /><SNo x={ex + ew - 16} y={yB - 30} no={sBd} /><SNo x={370} y={310} no={sPh} />
+        {/* pre-heater */}
+        <ShellTube x={170} y={230} w={170} h={70} />
+        <ETag x={255} y={204} id="E-102" name="Feed pre-heater" />
+        <Ln uid={uid} kind="util" d="M30 250H170" title="Seawater feed" /><Pump x={90} y={250} /><ETag x={90} y={228} id="P-103" /><SNo x={140} y={250} no={sSw} /><LText x={30} y={272} mute>Seawater</LText>
+        <Ln uid={uid} d={`M340 250H400V152H${ex}`} title="Pre-heated feed" /><SNo x={400} y={200} no={sFd} />
+        <Ln uid={uid} d="M170 280H30" title="Products out" /><SNo x={110} y={280} no={sPo} /><LText x={30} y={300} mute>Products out</LText>
+      </Sheet>
     </div>
   );
 }
@@ -66,7 +79,7 @@ export function MvcResults({ r, name }: { r: MvcResult; name: string }) {
       <Banner warnings={r.warnings.length} balancePct={b.energyPct} />
       {r.warnings.length > 0 && <ul className="st-warns" role="status">{r.warnings.map(w => <li key={w}>{w}</li>)}</ul>}
       <Panes id="mvc" actions={<button type="button" className="st-btn" id="mvc-pdf" onClick={() => exportMvcPdf(r, name, scale)}>Export PDF report</button>} panes={[
-        { id: 'flow', label: 'Flowsheet', node: <section className="st-card"><div className="st-card-head"><h2>Flow diagram</h2><DiagramExport name={name} /></div><Diagram r={r} /></section> },
+        { id: 'flow', label: 'Flowsheet', node: <section className="st-card"><div className="st-card-head"><h2>Flow diagram</h2><DiagramExport name={name} /></div><MvcPfd r={r} name={name} /></section> },
         { id: 'equipment', label: 'Equipment', node: <>
           <section className="st-card"><h2>Heat exchangers</h2>
         <div className="st-table"><table>
