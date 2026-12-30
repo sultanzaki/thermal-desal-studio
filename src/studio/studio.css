@@ -293,3 +293,17 @@ fieldset:disabled .st-field input,fieldset:disabled .st-field select{background:
 /* ---- Process flow diagram sheet ------------------------------------------------------------------ */
 .st-diagram .pf-t{font-size:11px;fill:#13293d;font-variant-numeric:tabular-nums}.st-diagram .pf-t.b{font-weight:700}.st-diagram .pf-t.m{fill:#5d7184;font-size:10px}
 .st-diagram:has(.pf-t){background:#fff;border-radius:4px;padding:0}
+
+/* ---- Engineering plot style: framed plot area, minor grid, tick marks, distinct markers, no draw animation ---- */
+.st-chart svg path[class]:not(.area){animation:none!important}
+.st-chart .frame{fill:none;stroke:#13293d;stroke-width:1.2}
+.st-chart .grid{stroke:#d6e0ea;stroke-width:.8}.st-chart .grid.minor{stroke:#eef3f8;stroke-width:.6}
+.st-chart .tick{stroke:#13293d;stroke-width:1;fill:none}.st-chart path.tick{stroke-width:1}
+.st-chart text{fill:#3d5468;font-variant-numeric:tabular-nums}.st-chart .axis{fill:#13293d}
+.st-chart path{stroke-width:1.9}
+.st-chart rect[class^="l-"],.st-chart path.mk{stroke:#fff;stroke-width:1.2}
+.st-chart rect.l-tc,.st-chart path.mk.l-tc{fill:var(--steam)}.st-chart rect.l-tb,.st-chart path.mk.l-tb{fill:var(--blue)}.st-chart rect.l-tv,.st-chart path.mk.l-tv{fill:var(--vapor)}
+.st-chart rect.l-p0,.st-chart rect.l-p1,.st-chart rect.l-p2,.st-chart rect.l-p3,.st-chart path.mk.l-p0,.st-chart path.mk.l-p1,.st-chart path.mk.l-p2,.st-chart path.mk.l-p3{fill:var(--c)}
+.st-chart path.mk{stroke-dasharray:none!important}
+.st-chart figcaption .lg{display:inline-flex;align-items:center;gap:7px;color:#13293d}.st-chart figcaption .lg svg{overflow:visible}.st-chart figcaption .lg path{stroke-width:1.9}
+.st-chart figcaption .lg svg{width:30px;height:12px;flex:none;display:inline-block}

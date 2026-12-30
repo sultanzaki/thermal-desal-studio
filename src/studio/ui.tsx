@@ -116,6 +116,16 @@ export function niceScale(min: number, max: number, count = 5) {
 
 /** Line chart over a category axis (stage, effect, capacity...), with a hover read-out for every series.
  *  `mark` rings the current design point; `zero` starts the axis at zero (for quantities, not temperatures). */
+const DASH = [undefined, '7 3', '2 3', '9 3 2 3'];
+/** Point markers differ in shape so series stay apart in print and for colour-blind readers. */
+function Mark({ k, cx, cy, r, cls }: { k: number; cx: number; cy: number; r: number; cls: string }) {
+  const m = k % 4;
+  if (m === 0) return <circle cx={cx} cy={cy} r={r} className={cls} />;
+  if (m === 1) return <rect x={cx - r} y={cy - r} width={2 * r} height={2 * r} className={cls} />;
+  if (m === 2) return <path d={`M${cx} ${cy - r * 1.2}L${cx + r * 1.15} ${cy + r * 0.9}H${cx - r * 1.15}Z`} className={`${cls} mk`} />;
+  return <path d={`M${cx} ${cy - r * 1.3}L${cx + r * 1.3} ${cy}L${cx} ${cy + r * 1.3}L${cx - r * 1.3} ${cy}Z`} className={`${cls} mk`} />;
+}
+
 export function LineChart({ labels, series, xLabel, unit = '°C', every = 1, mark, zero = false, digits = 1, xs, compact = false, ref0 = false }: { labels: (string | number)[]; series: Series[]; xLabel: string; unit?: string; every?: number; mark?: number; zero?: boolean; digits?: number; xs?: number[]; compact?: boolean; ref0?: boolean }) {
   const W = compact ? 540 : 760, H = compact ? 280 : 270, L = 54, R = 16, T = 14, B = 38, n = labels.length;
   const [hover, setHover] = useState<number | null>(null);
@@ -137,14 +147,18 @@ export function LineChart({ labels, series, xLabel, unit = '°C', every = 1, mar
     <figure className="st-chart">
       <div className="st-plot">
         <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${series.map(s => s.name).join(', ')} by ${xLabel.toLowerCase()}`} onMouseMove={move} onMouseLeave={() => setHover(null)}>
-          {ticks.map(t => <g key={t}><line x1={L} x2={W - R} y1={y(t)} y2={y(t)} className="grid" /><text x={L - 8} y={y(t) + 4} textAnchor="end">{t.toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec })}</text></g>)}
-          {(() => { let last = -1e9; return labels.map((l, i) => { const show = xs ? x(i) - last >= 58 : i % every === 0 || i === n - 1; if (show) last = x(i); return show && <text key={i} x={x(i)} y={H - 18} textAnchor="middle">{l}</text>; }); })()}
+          {ticks.map((t, k) => <g key={t}>
+            {k > 0 && <line x1={L} x2={W - R} y1={y((t + ticks[k - 1]) / 2)} y2={y((t + ticks[k - 1]) / 2)} className="grid minor" />}
+            <line x1={L} x2={W - R} y1={y(t)} y2={y(t)} className="grid" /><path d={`M${L - 5} ${y(t)}H${L}`} className="tick" />
+            <text x={L - 9} y={y(t) + 4} textAnchor="end">{t.toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec })}</text></g>)}
+          <rect x={L} y={T} width={W - L - R} height={H - T - B} className="frame" />
+          {(() => { let last = -1e9; return labels.map((l, i) => { const show = xs ? x(i) - last >= 58 : i % every === 0 || i === n - 1; if (show) last = x(i); return show && <g key={i}><path d={`M${x(i)} ${H - B}v5`} className="tick" /><text x={x(i)} y={H - 18} textAnchor="middle">{l}</text></g>; }); })()}
           <text x={(L + W - R) / 2} y={H - 2} textAnchor="middle" className="axis">{xLabel}</text>
           <text x={12} y={(T + H - B) / 2} transform={`rotate(-90 12 ${(T + H - B) / 2})`} textAnchor="middle" className="axis">{unit}</text>
           {ref0 && lo < 0 && hi > 0 && <g className="ref0"><line x1={L} x2={W - R} y1={y(0)} y2={y(0)} /><text x={W - R - 4} y={y(0) - 5} textAnchor="end">saturation (SI = 0)</text></g>}
           {mark !== undefined && mark >= 0 && <g className="mark"><line x1={x(mark)} x2={x(mark)} y1={T} y2={H - B} /><text x={x(mark)} y={T + 10} textAnchor={mark > n * 0.8 ? 'end' : 'start'} dx={mark > n * 0.8 ? -6 : 6}>current design</text></g>}
-          {series.map(s => <path key={s.name} className={s.cls} pathLength={1} d={line(s.values)} />)}
-          {n <= 18 && series.map(s => s.values.map((v, i) => <circle key={s.name + i} cx={x(i)} cy={y(v)} r={hover === i || mark === i ? 5 : 3.2} className={s.cls} />))}
+          {series.map((s, k) => <path key={s.name} className={s.cls} style={{ strokeDasharray: DASH[k % DASH.length] ?? 'none', strokeDashoffset: 0 }} d={line(s.values)} />)}
+          {n <= 30 && series.map((s, k) => s.values.map((v, i) => <Mark key={s.name + i} k={k} cx={x(i)} cy={y(v)} r={hover === i || mark === i ? 5.2 : 3.4} cls={s.cls} />))}
           {hover !== null && <line x1={x(hover)} x2={x(hover)} y1={T} y2={H - B} className="cross" />}
           <rect x={L} y={T} width={W - L - R} height={H - T - B} className="hit" />
         </svg>
@@ -155,7 +169,7 @@ export function LineChart({ labels, series, xLabel, unit = '°C', every = 1, mar
           </div>
         )}
       </div>
-      <figcaption>{series.map(s => <span key={s.name}><i className={`sw ${s.cls}`} />{s.name} </span>)}</figcaption>
+      <figcaption>{series.map((s, k) => <span key={s.name} className="lg"><svg viewBox="0 0 30 12" width="30" height="12" aria-hidden="true"><path className={s.cls} style={{ strokeDasharray: DASH[k % DASH.length] ?? 'none', strokeDashoffset: 0 }} d="M0 6H30" /><Mark k={k} cx={15} cy={6} r={3.4} cls={s.cls} /></svg>{s.name}</span>)}</figcaption>
     </figure>
   );
 }
